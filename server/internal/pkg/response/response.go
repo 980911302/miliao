@@ -1,0 +1,70 @@
+package response
+
+import (
+	"net/http"
+
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/net/ghttp"
+	"github.com/gogf/gf/v2/os/gctx"
+
+	"server/internal/consts"
+)
+
+// Envelope 是全站统一的 HTTP JSON 响应格式。
+type Envelope struct {
+	Code      int    `json:"code" dc:"业务状态码，0 表示成功"`
+	Message   string `json:"message" dc:"提示信息"`
+	Data      any    `json:"data" dc:"响应数据"`
+	RequestID string `json:"requestId" dc:"链路请求 ID"`
+}
+
+// MiddlewareHandlerResponse 统一封装成功与错误响应，避免接口格式漂移。
+func MiddlewareHandlerResponse(r *ghttp.Request) {
+	r.Middleware.Next()
+
+	// 若响应体已有内容或为 WebSocket/流式响应，不再覆写。
+	if r.Response.BufferLength() > 0 || r.IsFileRequest() {
+		return
+	}
+
+	var (
+		err  = r.GetError()
+		res  = r.GetHandlerResponse()
+		code = gerror.Code(err)
+		msg  = "ok"
+	)
+
+	if err != nil {
+		if code == gcode.CodeNil {
+			code = consts.ErrInternal
+		}
+		msg = err.Error()
+		if r.Response.Status == 0 || r.Response.Status == http.StatusOK {
+			r.Response.WriteHeader(http.StatusOK)
+		}
+	} else {
+		if r.Response.Status > 0 && r.Response.Status != http.StatusOK {
+			switch r.Response.Status {
+			case http.StatusNotFound:
+				code = consts.ErrNotFound
+				msg = consts.ErrNotFound.Message()
+			case http.StatusForbidden:
+				code = consts.ErrForbidden
+				msg = consts.ErrForbidden.Message()
+			default:
+				code = gcode.New(r.Response.Status, http.StatusText(r.Response.Status), nil)
+				msg = http.StatusText(r.Response.Status)
+			}
+		} else {
+			code = consts.CodeOK
+		}
+	}
+
+	r.Response.WriteJson(Envelope{
+		Code:      code.Code(),
+		Message:   msg,
+		Data:      res,
+		RequestID: gctx.CtxId(r.Context()),
+	})
+}

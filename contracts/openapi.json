@@ -1,0 +1,176 @@
+{
+  "openapi": "3.0.0",
+  "components": {
+    "schemas": {
+      "server.api.config.v1.BootstrapReq": {
+        "properties": {},
+        "type": "object"
+      },
+      "server.api.config.v1.BootstrapRes": {
+        "properties": {
+          "switches": {
+            "$ref": "#/components/schemas/server.api.config.v1.FeatureSwitches",
+            "description": "动态运营与过审模式开关"
+          },
+          "latestVersion": {
+            "description": "最新客户端版本号",
+            "format": "string",
+            "type": "string"
+          },
+          "notice": {
+            "description": "消息页顶部公告",
+            "format": "string",
+            "type": "string"
+          },
+          "videoMaxMb": {
+            "description": "视频上传体积上限（MB）",
+            "format": "int",
+            "type": "integer"
+          },
+          "portraitTags": {
+            "description": "自我画像可选标签",
+            "format": "[]string",
+            "items": {
+              "format": "string",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "occupations": {
+            "description": "职业选项列表",
+            "format": "[]string",
+            "items": {
+              "format": "string",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "userAgreementUrl": {
+            "description": "用户协议链接",
+            "format": "string",
+            "type": "string"
+          },
+          "privacyPolicyUrl": {
+            "description": "隐私协议链接",
+            "format": "string",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "server.api.config.v1.FeatureSwitches": {
+        "properties": {
+          "vxAuthority": {
+            "description": "解锁微信会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "chatAuthority": {
+            "description": "发起聊天会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "videoAuthority": {
+            "description": "查看视频会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "dynamicAuthority": {
+            "description": "发朋友圈动态会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "filterAuthority": {
+            "description": "高级筛选会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "visitorAuthority": {
+            "description": "来访记录会员开关",
+            "format": "bool",
+            "type": "boolean"
+          },
+          "harmonyAliPay": {
+            "description": "是否切流至支付宝（false 走华为 IAP）",
+            "format": "bool",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "server.api.health.v1.HealthReq": {
+        "properties": {},
+        "type": "object"
+      },
+      "server.api.health.v1.HealthRes": {
+        "properties": {
+          "status": {
+            "description": "服务状态 ok/degraded",
+            "format": "string",
+            "type": "string"
+          },
+          "postgres": {
+            "description": "PostgreSQL 连接状态",
+            "format": "string",
+            "type": "string"
+          },
+          "redis": {
+            "description": "Redis 连接状态",
+            "format": "string",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "觅聊（MiLiao）后端 API 契约",
+    "description": "HarmonyOS 原生端与管理后台共用契约规范（GoFrame v2）",
+    "version": "v1.0.0"
+  },
+  "paths": {
+    "/app/v1/public/bootstrap": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/server.api.config.v1.BootstrapRes",
+                  "description": ""
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "获取客户端全局热更新开关与字典配置",
+        "tags": [
+          "Config"
+        ]
+      }
+    },
+    "/app/v1/public/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/server.api.health.v1.HealthRes",
+                  "description": ""
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "服务健康检查",
+        "tags": [
+          "System"
+        ]
+      }
+    }
+  }
+}
