@@ -2,13 +2,10 @@ package health
 
 import (
 	"context"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"server/api/health/v1"
+	v1 "server/api/health/v1"
+	"server/internal/service"
 )
 
-func (c *ControllerV1) Health(ctx context.Context, req *v1.HealthReq) (res *v1.HealthRes, err error) {
-	return nil, gerror.NewCode(gcode.CodeNotImplemented)
+func (c *ControllerV1) Health(ctx context.Context, req *v1.HealthReq) (*v1.HealthRes, error) {
+	return service.Health().Health(ctx, req)
 }

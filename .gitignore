@@ -2,3 +2,9 @@
 deploy/.env
 deploy/data/
 *.log
+
+# Local runtime tools (not source assets)
+deploy/tools/
+
+# Review bundles and local verification evidence
+/artifacts/

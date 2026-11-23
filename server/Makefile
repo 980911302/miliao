@@ -28,9 +28,18 @@ migrate-down:
 	@set -a; [ -f $(ENV_FILE) ] && . $(ENV_FILE); set +a; \
 	GOOSE_DRIVER=postgres GOOSE_DBSTRING="postgres://$${POSTGRES_USER}:$${POSTGRES_PASSWORD}@127.0.0.1:$${POSTGRES_PORT:-5432}/$${POSTGRES_DB}?sslmode=disable" goose -dir migrations down
 
+.PHONY: run
+run:
+	@./hack/with-env.sh go run .
+
+.PHONY: integration
+integration:
+	@./hack/with-env.sh go test -race -count=1 ./internal/integration/...
+
 .PHONY: openapi
 openapi:
 	@go run . openapi -out ../contracts/openapi.json
+	@python3 ../scripts/sync-contracts.py
 
 .PHONY: lint
 lint:
@@ -38,8 +47,9 @@ lint:
 
 .PHONY: test
 test:
-	@go test -race ./...
+	@./hack/with-env.sh go test -race ./...
 
 .PHONY: check
 check: gen lint test
+	@python3 ../scripts/sync-contracts.py --check
 	@go build ./...

@@ -25,6 +25,9 @@ type WSFrame struct {
 	Data json.RawMessage `json:"data" dc:"具体帧载荷"`
 }
 
+// WSPingData is the empty client heartbeat payload.
+type WSPingData struct{}
+
 type WSPongData struct {
 	ServerTs int64 `json:"serverTs"`
 }

@@ -23,6 +23,12 @@ type Envelope struct {
 func MiddlewareHandlerResponse(r *ghttp.Request) {
 	r.Middleware.Next()
 
+	if r.URL.Path == "/callback/v1/alipay" {
+		r.Response.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		r.Response.Write("fail")
+		return
+	}
+
 	// 若响应体已有内容或为 WebSocket/流式响应，不再覆写。
 	if r.Response.BufferLength() > 0 || r.IsFileRequest() {
 		return
@@ -36,10 +42,13 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 	)
 
 	if err != nil {
-		if code == gcode.CodeNil {
+		if code == gcode.CodeValidationFailed || code == gcode.CodeInvalidParameter || code == gcode.CodeMissingParameter {
+			code = consts.ErrInvalidParam
+		}
+		if code == gcode.CodeNil || code.Code() < 10000 {
 			code = consts.ErrInternal
 		}
-		msg = err.Error()
+		msg = code.Message()
 		if r.Response.Status == 0 || r.Response.Status == http.StatusOK {
 			r.Response.WriteHeader(http.StatusOK)
 		}

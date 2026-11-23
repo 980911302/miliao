@@ -8,12 +8,15 @@ var (
 	CodeOK = gcode.New(0, "ok", nil)
 
 	// 10000–10099: 通用参数、鉴权与系统
-	ErrInvalidParam    = gcode.New(10001, "请求参数不合法", nil)
-	ErrUnauthorized    = gcode.New(10002, "未登录或登录已过期", nil)
-	ErrForbidden       = gcode.New(10003, "无权执行此操作", nil)
-	ErrNotFound        = gcode.New(10004, "目标资源不存在", nil)
-	ErrTooManyRequests = gcode.New(10005, "操作过于频繁，请稍后再试", nil)
-	ErrInternal        = gcode.New(10099, "系统繁忙，请稍后重试", nil)
+	ErrNotImplemented      = gcode.New(10006, "接口契约已锁定，业务将在后续任务实现", nil)
+	ErrProviderUnavailable = gcode.New(10007, "服务提供方未配置或暂不可用", nil)
+	ErrConfigConflict      = gcode.New(11003, "配置已更新，请刷新后重试", nil)
+	ErrInvalidParam        = gcode.New(10001, "请求参数不合法", nil)
+	ErrUnauthorized        = gcode.New(10002, "未登录或登录已过期", nil)
+	ErrForbidden           = gcode.New(10003, "无权执行此操作", nil)
+	ErrNotFound            = gcode.New(10004, "目标资源不存在", nil)
+	ErrTooManyRequests     = gcode.New(10005, "操作过于频繁，请稍后再试", nil)
+	ErrInternal            = gcode.New(10099, "系统繁忙，请稍后重试", nil)
 
 	// 10100–10199: 账号登录、短信与设备风控
 	ErrSmsCodeInvalid       = gcode.New(10101, "短信验证码错误或已过期", nil)
@@ -49,9 +52,9 @@ var (
 	ErrInvitationNotFound = gcode.New(10601, "活动邀约不存在或已删除", nil)
 
 	// 10700–10799: VIP / SVIP 权益与每日配额
-	ErrVipRequired         = gcode.New(10701, "该功能需开通会员后使用", nil)
-	ErrSvipRequired        = gcode.New(10702, "该隐私特权仅超级会员（SVIP）可用", nil)
-	ErrDailyQuotaExceeded  = gcode.New(10703, "今日可用次数已用完，升级或续费可增加额度", nil)
+	ErrVipRequired        = gcode.New(10701, "该功能需开通会员后使用", nil)
+	ErrSvipRequired       = gcode.New(10702, "该隐私特权仅超级会员（SVIP）可用", nil)
+	ErrDailyQuotaExceeded = gcode.New(10703, "今日可用次数已用完，升级或续费可增加额度", nil)
 
 	// 10800–10899: 支付与订单幂等
 	ErrPaymentVerifyFailed   = gcode.New(10801, "支付凭证校验失败", nil)

@@ -12,8 +12,7 @@ import (
 
 type (
 	IConfig interface {
-		// Bootstrap 返回默认兜底的热更新配置骨架；Task 02/15 接入数据库/Redis 配置表后由此读取实时热值。
-		Bootstrap(_ context.Context, _ *v1.BootstrapReq) (*v1.BootstrapRes, error)
+		Bootstrap(ctx context.Context, _ *v1.BootstrapReq) (*v1.BootstrapRes, error)
 	}
 )
 
