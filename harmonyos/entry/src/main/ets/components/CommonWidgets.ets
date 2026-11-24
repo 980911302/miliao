@@ -1,6 +1,35 @@
 import { curves } from '@kit.ArkUI';
 import { AppColors } from '../common/AppConfig';
 
+export function demoAvatarResource(userId: number): Resource {
+  const idx = Math.abs(userId) % 4;
+  if (idx === 0) {
+    return $r('app.media.demo_user_1');
+  }
+  if (idx === 1) {
+    return $r('app.media.demo_user_2');
+  }
+  if (idx === 2) {
+    return $r('app.media.demo_user_3');
+  }
+  return $r('app.media.demo_user_4');
+}
+
+@ComponentV2
+export struct AppIcon {
+  @Require @Param src: Resource;
+  @Param iconSize: number = 18;
+  @Param tint: string = AppColors.INK;
+
+  build() {
+    Image(this.src)
+      .width(this.iconSize)
+      .height(this.iconSize)
+      .fillColor(this.tint)
+      .objectFit(ImageFit.Contain)
+  }
+}
+
 @ComponentV2
 export struct TopNavBar {
   @Param title: string = '';
@@ -108,11 +137,8 @@ export struct VerifyBadges {
   build() {
     Row({ space: 4 }) {
       if (this.realPerson) {
-        Row({ space: 2 }) {
-          Text('✓')
-            .fontSize(9)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FFFFFF')
+        Row({ space: 3 }) {
+          AppIcon({ src: $r('app.media.ic_shield_check'), iconSize: 11, tint: '#FFFFFF' })
           Text('真人')
             .fontSize(10)
             .fontWeight(FontWeight.Medium)
@@ -126,22 +152,28 @@ export struct VerifyBadges {
         .borderRadius(6)
       }
       if (this.album) {
-        Text('相册✓')
-          .fontSize(10)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-          .backgroundColor('#059669')
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .borderRadius(6)
+        Row({ space: 3 }) {
+          AppIcon({ src: $r('app.media.ic_gallery_check'), iconSize: 11, tint: '#FFFFFF' })
+          Text('相册')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .backgroundColor('#059669')
+        .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+        .borderRadius(6)
       }
       if (this.video) {
-        Text('视频✓')
-          .fontSize(10)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-          .backgroundColor('#D97706')
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .borderRadius(6)
+        Row({ space: 3 }) {
+          AppIcon({ src: $r('app.media.ic_video_badge'), iconSize: 11, tint: '#FFFFFF' })
+          Text('视频')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .backgroundColor('#D97706')
+        .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+        .borderRadius(6)
       }
     }
   }
@@ -155,26 +187,32 @@ export struct VipTierBadges {
   build() {
     Row({ space: 4 }) {
       if (this.svip) {
-        Text('SVIP')
-          .fontSize(10)
-          .fontWeight(FontWeight.Bold)
-          .letterSpacing(0.5)
-          .fontColor(AppColors.SVIP_GOLD)
-          .backgroundColor(AppColors.SVIP_DARK)
-          .border({ width: 0.5, color: '#80F6D365' })
-          .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-          .borderRadius(6)
+        Row({ space: 3 }) {
+          AppIcon({ src: $r('app.media.ic_crown'), iconSize: 11, tint: AppColors.SVIP_GOLD })
+          Text('SVIP')
+            .fontSize(10)
+            .fontWeight(FontWeight.Bold)
+            .letterSpacing(0.4)
+            .fontColor(AppColors.SVIP_GOLD)
+        }
+        .backgroundColor(AppColors.SVIP_DARK)
+        .border({ width: 0.5, color: '#80F6D365' })
+        .padding({ left: 6, right: 7, top: 2, bottom: 2 })
+        .borderRadius(6)
       } else if (this.vip) {
-        Text('VIP')
-          .fontSize(10)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
-          .linearGradient({
-            direction: GradientDirection.Right,
-            colors: [['#7C3AED', 0.0], ['#A855F7', 1.0]]
-          })
-          .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-          .borderRadius(6)
+        Row({ space: 3 }) {
+          AppIcon({ src: $r('app.media.ic_gem'), iconSize: 10, tint: '#FFFFFF' })
+          Text('VIP')
+            .fontSize(10)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+        }
+        .linearGradient({
+          direction: GradientDirection.Right,
+          colors: [['#7C3AED', 0.0], ['#A855F7', 1.0]]
+        })
+        .padding({ left: 6, right: 7, top: 2, bottom: 2 })
+        .borderRadius(6)
       }
     }
   }

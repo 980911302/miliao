@@ -1,7 +1,7 @@
 import { SharedMembership } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
+import { AppIcon, VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
 import { AppStore, ChatRouteParam, NavParamId, SocialListParam } from '../../state/AppStore';
@@ -162,18 +162,21 @@ export struct MineTabView {
 
         // Assets & Functions Menu
         Column() {
-          this.menuRow('🛡️ 我的认证', '真人 / 相册 / 视频认证中心', RouteNames.VERIFY_CENTER)
-          this.menuRow('💬 微信号管理', this.store.me && this.store.me.wechatMasked.length > 0 ? this.store.me.wechatMasked : '未绑定', RouteNames.BIND_WECHAT)
-          this.menuRow('🖼️ 我的相册', '管理展示照片与相册认证', RouteNames.MY_PHOTOS)
-          this.menuRow('🎬 我的视频', '上传与查看个人认证视频', RouteNames.MY_VIDEOS)
-          this.menuRow('📝 我的动态', '查看与删除本人动态', RouteNames.MY_MOMENTS)
-          this.menuRow('✈️ 我的邀约', '查看与删除我的线下邀约', RouteNames.MY_INVITATIONS)
-          this.menuRow('🚫 小黑屋', '查看黑名单与解除拉黑', RouteNames.BLACKLIST)
+          this.menuRow($r('app.media.ic_shield_check'), '我的认证', '真人 / 相册 / 视频认证中心', RouteNames.VERIFY_CENTER)
+          this.menuRow($r('app.media.ic_tab_chat'), '微信号管理', this.store.me && this.store.me.wechatMasked.length > 0 ? this.store.me.wechatMasked : '未绑定', RouteNames.BIND_WECHAT)
+          this.menuRow($r('app.media.ic_gallery_check'), '我的相册', '管理展示照片与相册认证', RouteNames.MY_PHOTOS)
+          this.menuRow($r('app.media.ic_video_badge'), '我的视频', '上传与查看个人认证视频', RouteNames.MY_VIDEOS)
+          this.menuRow($r('app.media.ic_tab_moment'), '我的动态', '查看与删除本人动态', RouteNames.MY_MOMENTS)
+          this.menuRow($r('app.media.ic_tab_invite'), '我的邀约', '查看与删除我的线下邀约', RouteNames.MY_INVITATIONS)
+          this.menuRow($r('app.media.ic_sliders'), '小黑屋', '查看黑名单与解除拉黑', RouteNames.BLACKLIST)
 
           Row() {
-            Text('🎧 官方在线客服')
-              .fontSize(15)
-              .fontColor(AppColors.INK)
+            Row({ space: 10 }) {
+              AppIcon({ src: $r('app.media.ic_headset'), iconSize: 17, tint: AppColors.PRIMARY })
+              Text('官方在线客服')
+                .fontSize(15)
+                .fontColor(AppColors.INK)
+            }
             Blank()
             Text('直连 ›')
               .fontSize(13)
@@ -188,8 +191,9 @@ export struct MineTabView {
           })
 
           Row() {
-            Row({ space: 6 }) {
-              Text('⚙️ 系统与隐私设置')
+            Row({ space: 10 }) {
+              AppIcon({ src: $r('app.media.ic_settings'), iconSize: 17, tint: AppColors.SUBTLE })
+              Text('系统与隐私设置')
                 .fontSize(15)
                 .fontColor(AppColors.INK)
               if (this.store.hasVersionUpdate()) {
@@ -250,11 +254,14 @@ export struct MineTabView {
   }
 
   @Builder
-  menuRow(title: string, subtitle: string, routeName: string) {
+  menuRow(iconRes: Resource, title: string, subtitle: string, routeName: string) {
     Row() {
-      Text(title)
-        .fontSize(15)
-        .fontColor(AppColors.INK)
+      Row({ space: 10 }) {
+        AppIcon({ src: iconRes, iconSize: 17, tint: AppColors.PRIMARY })
+        Text(title)
+          .fontSize(15)
+          .fontColor(AppColors.INK)
+      }
       Blank()
       Text(`${subtitle} ›`)
         .fontSize(13)

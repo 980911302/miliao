@@ -7,7 +7,7 @@ import {
 } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { EmptyStateView, TopNavBar, VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
+import { AppIcon, demoAvatarResource, EmptyStateView, TopNavBar, VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
 import { MomentCard } from '../../components/MomentCard';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ClipboardHelper } from '../../core/native/MediaAndClipboardHelper';
@@ -172,19 +172,10 @@ export struct UserDetailPage {
                         }
                       })
                   } else {
-                    Column() {
-                      Text(this.profile.nickname.slice(0, 1))
-                        .fontSize(60)
-                        .fontWeight(FontWeight.Bold)
-                        .fontColor(AppColors.PRIMARY)
-                    }
-                    .width('100%')
-                    .height(348)
-                    .linearGradient({
-                      direction: GradientDirection.Bottom,
-                      colors: [['#FFE4E9', 0.0], ['#FECDD3', 1.0]]
-                    })
-                    .justifyContent(FlexAlign.Center)
+                    Image(demoAvatarResource(this.profile.userId))
+                      .width('100%')
+                      .height(348)
+                      .objectFit(ImageFit.Cover)
                   }
 
                   Column()
@@ -305,16 +296,24 @@ export struct UserDetailPage {
                     this.handleFollowToggle();
                   })
 
-                Button('💬 立即聊天')
-                  .type(ButtonType.Capsule)
-                  .height(44)
-                  .layoutWeight(2)
-                  .backgroundColor(AppColors.PRIMARY)
-                  .fontColor('#FFFFFF')
-                  .fontWeight(FontWeight.Bold)
-                  .onClick(() => {
-                    this.handleStartChat();
-                  })
+                Row({ space: 6 }) {
+                  AppIcon({ src: $r('app.media.ic_send'), iconSize: 15, tint: '#FFFFFF' })
+                  Text('立即私聊')
+                    .fontColor('#FFFFFF')
+                    .fontWeight(FontWeight.Bold)
+                    .fontSize(14)
+                }
+                .height(44)
+                .layoutWeight(2)
+                .borderRadius(22)
+                .justifyContent(FlexAlign.Center)
+                .linearGradient({
+                  direction: GradientDirection.Right,
+                  colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+                })
+                .onClick(() => {
+                  this.handleStartChat();
+                })
               }
               .width('100%')
               .padding({ left: 16, right: 16, top: 10, bottom: 16 })
@@ -505,13 +504,16 @@ export struct UserDetailPage {
           } else {
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(this.locations, (loc: SharedLocation) => {
-                Text(`📍 ${loc.city}`)
-                  .fontSize(12)
-                  .fontColor(AppColors.INK)
-                  .backgroundColor('#F1F5F9')
-                  .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-                  .borderRadius(14)
-                  .margin({ right: 8, bottom: 8 })
+                Row({ space: 4 }) {
+                  AppIcon({ src: $r('app.media.ic_pin'), iconSize: 12, tint: AppColors.PRIMARY })
+                  Text(loc.city)
+                    .fontSize(12)
+                    .fontColor(AppColors.INK)
+                }
+                .backgroundColor('#F1F5F9')
+                .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+                .borderRadius(14)
+                .margin({ right: 8, bottom: 8 })
               }, (loc: SharedLocation) => loc.city + loc.visitedAt.toString())
             }
           }
@@ -577,7 +579,7 @@ export struct UserDetailPage {
                 .objectFit(ImageFit.Cover)
             } else {
               Column() {
-                Text('🎬').fontSize(24)
+                AppIcon({ src: $r('app.media.ic_video_badge'), iconSize: 22, tint: '#FFFFFF' })
               }
               .width(96)
               .height(72)
@@ -598,15 +600,20 @@ export struct UserDetailPage {
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
 
-            Button('▶ 播放')
-              .type(ButtonType.Capsule)
-              .height(34)
-              .backgroundColor(AppColors.PRIMARY)
-              .fontColor('#FFFFFF')
-              .fontSize(12)
-              .onClick(() => {
-                this.handlePlayUserVideo(v.id);
-              })
+            Row({ space: 4 }) {
+              AppIcon({ src: $r('app.media.ic_play'), iconSize: 12, tint: '#FFFFFF' })
+              Text('播放')
+                .fontColor('#FFFFFF')
+                .fontSize(12)
+                .fontWeight(FontWeight.Bold)
+            }
+            .height(34)
+            .padding({ left: 14, right: 14 })
+            .borderRadius(17)
+            .backgroundColor(AppColors.PRIMARY)
+            .onClick(() => {
+              this.handlePlayUserVideo(v.id);
+            })
           }
           .width('100%')
           .padding(12)

@@ -1,7 +1,7 @@
 import { LocationCity, SharedUserCard } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { StorageService } from '../../common/StorageService';
-import { EmptyStateView } from '../../components/CommonWidgets';
+import { AppIcon, EmptyStateView } from '../../components/CommonWidgets';
 import { CityCache, RouteNames, UiUtils } from '../../components/UiUtils';
 import { UserCardItem } from '../../components/UserCardItem';
 import { ApiService } from '../../services/ApiService';
@@ -69,7 +69,8 @@ export struct HomeTabView {
         }
         Blank()
         if (this.activeTab !== 'nearby') {
-          Row({ space: 4 }) {
+          Row({ space: 5 }) {
+            AppIcon({ src: $r('app.media.ic_sliders'), iconSize: 13, tint: AppColors.PRIMARY })
             Text(this.filterCity.length > 0 || this.filterSex.length > 0 ? '已筛选' : '高级筛选')
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
@@ -82,9 +83,12 @@ export struct HomeTabView {
             this.openAdvancedFilter();
           })
         } else if (this.store.currentCity.length > 0) {
-          Text(`📍 ${this.store.currentCity}`)
-            .fontSize(12)
-            .fontColor(AppColors.SUBTLE)
+          Row({ space: 4 }) {
+            AppIcon({ src: $r('app.media.ic_pin'), iconSize: 13, tint: AppColors.PRIMARY })
+            Text(this.store.currentCity)
+              .fontSize(12)
+              .fontColor(AppColors.SUBTLE)
+          }
         }
       }
       .width('100%')

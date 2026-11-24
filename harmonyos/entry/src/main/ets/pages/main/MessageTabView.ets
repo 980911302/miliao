@@ -2,7 +2,7 @@ import { SharedConversation } from '../../api/Models';
 import { WSFrameType } from '../../api/WSProtocol';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { EmptyStateView } from '../../components/CommonWidgets';
+import { AppIcon, EmptyStateView } from '../../components/CommonWidgets';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { WSClient, WSListeners } from '../../core/network/WSClient';
 import { ApiService } from '../../services/ApiService';
@@ -108,8 +108,7 @@ export struct MessageTabView {
 
       if (this.store.bootstrap.notice.length > 0) {
         Row({ space: 8 }) {
-          Text('📢')
-            .fontSize(14)
+          AppIcon({ src: $r('app.media.ic_bell'), iconSize: 15, tint: '#B45309' })
           Text(this.store.bootstrap.notice)
             .fontSize(13)
             .fontColor('#B45309')
@@ -127,8 +126,9 @@ export struct MessageTabView {
           ListItem() {
             Row({ space: 12 }) {
               Column({ space: 6 }) {
-                Row() {
-                  Text('❤️ 点赞提醒')
+                Row({ space: 6 }) {
+                  AppIcon({ src: $r('app.media.ic_heart_filled'), iconSize: 16, tint: AppColors.PRIMARY })
+                  Text('点赞提醒')
                     .fontSize(15)
                     .fontWeight(FontWeight.Medium)
                     .fontColor(AppColors.INK)
@@ -158,11 +158,14 @@ export struct MessageTabView {
               })
 
               Column({ space: 6 }) {
-                Text('🔔 消息助手')
-                  .fontSize(15)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(AppColors.INK)
-                  .width('100%')
+                Row({ space: 6 }) {
+                  AppIcon({ src: $r('app.media.ic_bell'), iconSize: 16, tint: '#0284C7' })
+                  Text('消息助手')
+                    .fontSize(15)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(AppColors.INK)
+                }
+                .width('100%')
                 Text('系统审核与平台通知')
                   .fontSize(12)
                   .fontColor(AppColors.MUTED)
@@ -181,8 +184,14 @@ export struct MessageTabView {
 
           ListItem() {
             Row({ space: 12 }) {
-              Text('🎧')
-                .fontSize(22)
+              Row() {
+                AppIcon({ src: $r('app.media.ic_headset'), iconSize: 20, tint: AppColors.PRIMARY })
+              }
+              .width(38)
+              .height(38)
+              .borderRadius(19)
+              .backgroundColor(AppColors.PRIMARY_SOFT)
+              .justifyContent(FlexAlign.Center)
               Column({ space: 2 }) {
                 Text('官方在线客服')
                   .fontSize(15)

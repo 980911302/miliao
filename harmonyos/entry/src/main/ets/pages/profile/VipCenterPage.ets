@@ -1,7 +1,7 @@
 import { SharedOrder, SharedProduct, SharedTierConfig } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { TopNavBar } from '../../components/CommonWidgets';
+import { AppIcon, TopNavBar } from '../../components/CommonWidgets';
 import { UiUtils } from '../../components/UiUtils';
 import { PayKitHelper } from '../../core/native/LivenessAndPayHelper';
 import { ApiService } from '../../services/ApiService';
@@ -130,10 +130,17 @@ export struct VipCenterPage {
             Row({ space: 10 }) {
               ForEach(this.tiers, (t: SharedTierConfig) => {
                 Column({ space: 7 }) {
-                  Text(t.tier === 'svip' ? 'SVIP 超级尊享' : 'VIP 畅聊特权')
-                    .fontSize(15)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor(t.tier === 'svip' ? AppColors.SVIP_GOLD : AppColors.VIP_TEXT)
+                  Row({ space: 5 }) {
+                    AppIcon({
+                      src: t.tier === 'svip' ? $r('app.media.ic_crown') : $r('app.media.ic_gem'),
+                      iconSize: 15,
+                      tint: t.tier === 'svip' ? AppColors.SVIP_GOLD : AppColors.VIP_TEXT
+                    })
+                    Text(t.tier === 'svip' ? 'SVIP 超级尊享' : 'VIP 畅聊特权')
+                      .fontSize(15)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(t.tier === 'svip' ? AppColors.SVIP_GOLD : AppColors.VIP_TEXT)
+                  }
                   Text(`每日解锁微信 ${t.wechatQuota} 次`)
                     .fontSize(12)
                     .fontColor(t.tier === 'svip' ? '#F8FAFC' : AppColors.INK)

@@ -2,7 +2,7 @@ import { curves } from '@kit.ArkUI';
 import { SharedUserCard } from '../api/Models';
 import { AppColors } from '../common/AppConfig';
 import { FormatUtil } from '../common/FormatUtil';
-import { BreathingDot, VerifyBadges, VipTierBadges } from './CommonWidgets';
+import { BreathingDot, demoAvatarResource, VerifyBadges, VipTierBadges } from './CommonWidgets';
 
 @ComponentV2
 export struct UserCardItem {
@@ -31,20 +31,11 @@ export struct UserCardItem {
           .objectFit(ImageFit.Cover)
           .borderRadius(18)
       } else {
-        Column() {
-          Text(this.user.nickname.length > 0 ? this.user.nickname.slice(0, 1) : '觅')
-            .fontSize(42)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(AppColors.PRIMARY)
-        }
-        .width('100%')
-        .height(244)
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [['#FFE4E9', 0.0], ['#FFD1DC', 1.0]]
-        })
-        .justifyContent(FlexAlign.Center)
-        .borderRadius(18)
+        Image(demoAvatarResource(this.user.userId))
+          .width('100%')
+          .height(244)
+          .objectFit(ImageFit.Cover)
+          .borderRadius(18)
       }
 
       // Smooth multi-stop bottom gradient scrim for crisp legibility

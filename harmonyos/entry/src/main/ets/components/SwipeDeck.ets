@@ -2,7 +2,7 @@ import { curves } from '@kit.ArkUI';
 import { SharedInvitation } from '../api/Models';
 import { AppColors } from '../common/AppConfig';
 import { FormatUtil } from '../common/FormatUtil';
-import { VerifyBadges, VipTierBadges } from './CommonWidgets';
+import { AppIcon, demoAvatarResource, VerifyBadges, VipTierBadges } from './CommonWidgets';
 
 @ComponentV2
 export struct SwipeDeck {
@@ -135,21 +135,26 @@ export struct SwipeDeck {
 
         // Tactile floating action bar
         Row({ space: 14 }) {
-          Button('换一位')
-            .type(ButtonType.Capsule)
-            .backgroundColor('#FFFFFF')
-            .fontColor(AppColors.SUBTLE)
-            .fontWeight(FontWeight.Bold)
-            .fontSize(14)
-            .border({ width: 1, color: AppColors.BORDER })
-            .height(48)
-            .layoutWeight(1)
-            .shadow({ radius: 10, color: '#0D0F172A', offsetY: 3 })
-            .onClick(() => {
-              this.flyOutAndAdvance(-1);
-            })
+          Row({ space: 6 }) {
+            AppIcon({ src: $r('app.media.ic_refresh'), iconSize: 15, tint: AppColors.SUBTLE })
+            Text('换一位')
+              .fontColor(AppColors.SUBTLE)
+              .fontWeight(FontWeight.Bold)
+              .fontSize(14)
+          }
+          .backgroundColor('#FFFFFF')
+          .border({ width: 1, color: AppColors.BORDER })
+          .borderRadius(24)
+          .justifyContent(FlexAlign.Center)
+          .height(48)
+          .layoutWeight(1)
+          .shadow({ radius: 10, color: '#0D0F172A', offsetY: 3 })
+          .onClick(() => {
+            this.flyOutAndAdvance(-1);
+          })
 
-          Row() {
+          Row({ space: 6 }) {
+            AppIcon({ src: $r('app.media.ic_send'), iconSize: 15, tint: '#FFFFFF' })
             Text('立即联系 TA')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
@@ -184,20 +189,11 @@ export struct SwipeDeck {
           .objectFit(ImageFit.Cover)
           .borderRadius(24)
       } else {
-        Column() {
-          Text(item.author.nickname.length > 0 ? item.author.nickname.slice(0, 1) : '邀')
-            .fontSize(68)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(AppColors.PRIMARY)
-        }
-        .width('100%')
-        .height(436)
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [['#FFE4E9', 0.0], ['#FECDD3', 1.0]]
-        })
-        .justifyContent(FlexAlign.Center)
-        .borderRadius(24)
+        Image(demoAvatarResource(item.author.userId))
+          .width('100%')
+          .height(436)
+          .objectFit(ImageFit.Cover)
+          .borderRadius(24)
       }
 
       // Rich bottom gradient overlay

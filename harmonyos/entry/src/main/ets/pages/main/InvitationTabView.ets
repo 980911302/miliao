@@ -1,5 +1,6 @@
 import { SharedInvitation } from '../../api/Models';
 import { AppConfig, AppColors, SceneOption } from '../../common/AppConfig';
+import { AppIcon } from '../../components/CommonWidgets';
 import { SwipeDeck } from '../../components/SwipeDeck';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
@@ -65,16 +66,22 @@ export struct InvitationTabView {
           .fontWeight(FontWeight.Bold)
           .fontColor(AppColors.INK)
         Blank()
-        Text('+ 发布邀约')
-          .fontSize(13)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-          .backgroundColor(AppColors.PRIMARY)
-          .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-          .borderRadius(16)
-          .onClick(() => {
-            this.store.pathStack.pushPathByName(RouteNames.PUBLISH_INVITATION, null);
-          })
+        Row({ space: 4 }) {
+          AppIcon({ src: $r('app.media.ic_plus'), iconSize: 13, tint: '#FFFFFF' })
+          Text('发布邀约')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .linearGradient({
+          direction: GradientDirection.Right,
+          colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+        })
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .borderRadius(16)
+        .onClick(() => {
+          this.store.pathStack.pushPathByName(RouteNames.PUBLISH_INVITATION, null);
+        })
       }
       .width('100%')
       .height(54)

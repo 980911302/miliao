@@ -2,7 +2,7 @@ import { curves } from '@kit.ArkUI';
 import { SharedMoment } from '../api/Models';
 import { AppColors } from '../common/AppConfig';
 import { FormatUtil } from '../common/FormatUtil';
-import { VerifyBadges, VipTierBadges } from './CommonWidgets';
+import { AppIcon, VerifyBadges, VipTierBadges } from './CommonWidgets';
 
 @ComponentV2
 export struct MomentCard {
@@ -128,9 +128,7 @@ export struct MomentCard {
             Column().width('100%').height(216).backgroundColor('#0F172A').borderRadius(14)
           }
           Row({ space: 6 }) {
-            Text('▶')
-              .fontSize(13)
-              .fontColor('#FFFFFF')
+            AppIcon({ src: $r('app.media.ic_play'), iconSize: 13, tint: '#FFFFFF' })
             Text('播放短视频')
               .fontSize(13)
               .fontWeight(FontWeight.Bold)
@@ -160,11 +158,14 @@ export struct MomentCard {
 
       Row() {
         Row({ space: 6 }) {
-          Text(this.item.liked ? '♥' : '♡')
-            .fontSize(16)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.item.liked ? AppColors.PRIMARY : AppColors.SUBTLE)
-            .scale({ x: this.likeScale, y: this.likeScale })
+          Row() {
+            AppIcon({
+              src: this.item.liked ? $r('app.media.ic_heart_filled') : $r('app.media.ic_heart_outline'),
+              iconSize: 15,
+              tint: this.item.liked ? AppColors.PRIMARY : AppColors.SUBTLE
+            })
+          }
+          .scale({ x: this.likeScale, y: this.likeScale })
           Text(this.item.likeCount > 0 ? this.item.likeCount.toString() : '赞')
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
@@ -181,7 +182,8 @@ export struct MomentCard {
         Blank()
 
         if (!this.showDelete) {
-          Row({ space: 4 }) {
+          Row({ space: 5 }) {
+            AppIcon({ src: $r('app.media.ic_send'), iconSize: 13, tint: '#FFFFFF' })
             Text('私信搭讪')
               .fontSize(12)
               .fontWeight(FontWeight.Bold)

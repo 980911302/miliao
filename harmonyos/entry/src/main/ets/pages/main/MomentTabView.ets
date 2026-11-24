@@ -1,7 +1,7 @@
 import { SharedMoment, SharedNews } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { EmptyStateView } from '../../components/CommonWidgets';
+import { AppIcon, EmptyStateView } from '../../components/CommonWidgets';
 import { MomentCard } from '../../components/MomentCard';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
@@ -138,16 +138,22 @@ export struct MomentTabView {
           this.tabLabel('tourism', '旅游资讯')
         }
         Blank()
-        Text('📷 发动态')
-          .fontSize(13)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-          .backgroundColor(AppColors.PRIMARY)
-          .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-          .borderRadius(16)
-          .onClick(() => {
-            this.openPublishMoment();
-          })
+        Row({ space: 5 }) {
+          AppIcon({ src: $r('app.media.ic_camera_plus'), iconSize: 13, tint: '#FFFFFF' })
+          Text('发动态')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .linearGradient({
+          direction: GradientDirection.Right,
+          colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+        })
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .borderRadius(16)
+        .onClick(() => {
+          this.openPublishMoment();
+        })
       }
       .width('100%')
       .height(54)
