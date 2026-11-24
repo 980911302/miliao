@@ -19,8 +19,8 @@ type (
 		Delete(ctx context.Context, req *v1.DeleteReq) (*v1.DeleteRes, error)
 		Notifications(ctx context.Context, req *v1.NotificationsReq) (*v1.NotificationsRes, error)
 		ReadNotification(ctx context.Context, req *v1.ReadNotificationReq) (*v1.ReadNotificationRes, error)
-		CustomerService(ctx context.Context, req *v1.CustomerServiceReq) (*v1.CustomerServiceRes, error)
-		Websocket(ctx context.Context, req *v1.WebsocketReq) (*v1.WebsocketRes, error)
+		CustomerService(ctx context.Context, _ *v1.CustomerServiceReq) (*v1.CustomerServiceRes, error)
+		Websocket(_ context.Context, _ *v1.WebsocketReq) (*v1.WebsocketRes, error)
 	}
 )
 

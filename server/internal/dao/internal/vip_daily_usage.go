@@ -30,6 +30,9 @@ type VipDailyUsageColumns struct {
 	FemaleChatUsed string //
 	CreatedAt      string //
 	UpdatedAt      string //
+	WechatGranted  string //
+	ChatGranted    string //
+	VideoGranted   string //
 }
 
 // vipDailyUsageColumns holds the columns for the table vip_daily_usage.
@@ -43,6 +46,9 @@ var vipDailyUsageColumns = VipDailyUsageColumns{
 	FemaleChatUsed: "female_chat_used",
 	CreatedAt:      "created_at",
 	UpdatedAt:      "updated_at",
+	WechatGranted:  "wechat_granted",
+	ChatGranted:    "chat_granted",
+	VideoGranted:   "video_granted",
 }
 
 // NewVipDailyUsageDao creates and returns a new DAO object for table data access.

@@ -98,7 +98,7 @@ func TestFoundationHTTP(t *testing.T) {
 	})
 	appToken, _, e := security.Issue(identity.Principal{ID: userID, Audience: "app", TokenVersion: 1, DeviceID: device})
 	require.NoError(t, e)
-	s := cmd.NewServer()
+	s := cmd.NewServer("foundation-" + suffix)
 	s.SetPort(0)
 	s.SetDumpRouterMap(false)
 	s.SetAccessLogEnabled(false)

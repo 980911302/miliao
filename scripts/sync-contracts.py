@@ -55,7 +55,7 @@ for name, schema in sorted(spec['components']['schemas'].items()):
 
 routes = header + 'export class ApiRoutes {\n'
 routes += f'  static readonly CONTRACT_SHA256: string = "{sha}";\n'
-inventory = '# 一期 HTTP 契约清单\n\n由 `scripts/sync-contracts.py` 从 OpenAPI 生成。未实现业务返回注册错误码 `10006`。\n\n| 方法 | 路由 | 摘要 | 鉴权 |\n| --- | --- | --- | --- |\n'
+inventory = '# 一期 HTTP 契约清单\n\n由 `scripts/sync-contracts.py` 从 OpenAPI 自动生成。\n\n| 方法 | 路由 | 摘要 | 鉴权 |\n| --- | --- | --- | --- |\n'
 for path, item in sorted(spec['paths'].items()):
     for method, op in sorted(item.items()):
         if method not in ('get', 'post', 'put', 'delete', 'patch'):

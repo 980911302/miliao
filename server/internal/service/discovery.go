@@ -7,7 +7,7 @@ package service
 
 import (
 	"context"
-	v1 "server/api/discovery/v1"
+	"server/api/discovery/v1"
 )
 
 type (

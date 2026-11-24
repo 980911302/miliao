@@ -22,4 +22,5 @@ type Users struct {
 	IpRegion     any         //
 	CreatedAt    *gtime.Time //
 	UpdatedAt    *gtime.Time //
+	LastActiveAt *gtime.Time //
 }

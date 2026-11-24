@@ -3,17 +3,21 @@ package access
 import (
 	"context"
 	"encoding/json"
+	"strconv"
+	"strings"
+	"time"
+
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/crypto/bcrypt"
+
 	"server/internal/consts"
 	"server/internal/dao"
 	"server/internal/model/entity"
 	"server/internal/pkg/identity"
+	"server/internal/pkg/providers"
 	"server/internal/pkg/security"
-	"strconv"
-	"strings"
 )
 
 // Authenticate checks authoritative account state on every request. Redis stores
@@ -89,6 +93,28 @@ func Authenticate(ctx context.Context, raw, aud, permission string) (identity.Pr
 	}
 	return p, nil
 }
+
+// TouchAppActivity records throttled user presence, last_active_at, IP and IP region.
+func TouchAppActivity(ctx context.Context, userID int64, ip string) {
+	if userID <= 0 {
+		return
+	}
+	idStr := strconv.FormatInt(userID, 10)
+	_, _ = g.Redis().Do(ctx, "SET", "miliao:online:"+idStr, "1", "EX", 300)
+	lock, err := g.Redis().Do(ctx, "SET", "miliao:active_touch:"+idStr, "1", "NX", "EX", 60)
+	if err != nil || lock.IsNil() {
+		return
+	}
+	data := g.Map{"last_active_at": time.Now()}
+	if ip != "" {
+		data["last_ip"] = ip
+		if region, e := providers.NewIPGeo().Lookup(ctx, ip); e == nil && region != "" {
+			data["ip_region"] = region
+		}
+	}
+	_, _ = dao.Users.Ctx(ctx).Where("id", userID).Data(data).Update()
+}
+
 func PublicGuard(ctx context.Context, device, ip string) error {
 	if device != "" {
 		n, e := dao.BannedDevices.Ctx(ctx).Where("device_id", device).Count()

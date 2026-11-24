@@ -1,6 +1,6 @@
 # 一期 HTTP 契约清单
 
-由 `scripts/sync-contracts.py` 从 OpenAPI 生成。未实现业务返回注册错误码 `10006`。
+由 `scripts/sync-contracts.py` 从 OpenAPI 自动生成。
 
 | 方法 | 路由 | 摘要 | 鉴权 |
 | --- | --- | --- | --- |

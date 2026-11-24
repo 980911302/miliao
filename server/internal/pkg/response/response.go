@@ -25,7 +25,16 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 
 	if r.URL.Path == "/callback/v1/alipay" {
 		r.Response.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		r.Response.Write("fail")
+		if r.GetError() == nil && (r.Response.Status == 0 || r.Response.Status == http.StatusOK) {
+			r.Response.Write("success")
+		} else {
+			r.Response.WriteHeader(http.StatusOK)
+			r.Response.Write("fail")
+		}
+		return
+	}
+
+	if r.URL.Path == "/app/v1/im/ws" && r.GetError() == nil {
 		return
 	}
 

@@ -19,4 +19,7 @@ type VipDailyUsage struct {
 	FemaleChatUsed int         `json:"femaleChatUsed" orm:"female_chat_used" ` //
 	CreatedAt      *gtime.Time `json:"createdAt"      orm:"created_at"       ` //
 	UpdatedAt      *gtime.Time `json:"updatedAt"      orm:"updated_at"       ` //
+	WechatGranted  int         `json:"wechatGranted"  orm:"wechat_granted"   ` //
+	ChatGranted    int         `json:"chatGranted"    orm:"chat_granted"     ` //
+	VideoGranted   int         `json:"videoGranted"   orm:"video_granted"    ` //
 }

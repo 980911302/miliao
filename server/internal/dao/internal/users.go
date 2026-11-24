@@ -31,6 +31,7 @@ type UsersColumns struct {
 	IpRegion     string //
 	CreatedAt    string //
 	UpdatedAt    string //
+	LastActiveAt string //
 }
 
 // usersColumns holds the columns for the table users.
@@ -45,6 +46,7 @@ var usersColumns = UsersColumns{
 	IpRegion:     "ip_region",
 	CreatedAt:    "created_at",
 	UpdatedAt:    "updated_at",
+	LastActiveAt: "last_active_at",
 }
 
 // NewUsersDao creates and returns a new DAO object for table data access.

@@ -21,7 +21,7 @@ func FinalizeOpenAPI(oai *goai.OpenApiV3) {
 		}
 	}
 	if p, ok := oai.Paths["/callback/v1/alipay"]; ok && p.Post != nil {
-		p.Post.Responses = goai.Responses{"200": {Value: &goai.Response{Description: "仅验签和核销成功返回success，失败返回fail；当前支付业务占位一律fail", Content: goai.Content{"text/plain": goai.MediaType{Schema: &goai.SchemaRef{Value: &goai.Schema{Type: "string", Enum: []any{"success", "fail"}}}}}}}}
+		p.Post.Responses = goai.Responses{"200": {Value: &goai.Response{Description: "仅RSA2验签与幂等核销均成功时返回success，其余情况一律返回fail", Content: goai.Content{"text/plain": goai.MediaType{Schema: &goai.SchemaRef{Value: &goai.Schema{Type: "string", Enum: []any{"success", "fail"}}}}}}}}
 	}
 }
 

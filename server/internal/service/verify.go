@@ -12,9 +12,9 @@ import (
 
 type (
 	IVerify interface {
-		Status(ctx context.Context, req *v1.StatusReq) (*v1.StatusRes, error)
+		Status(ctx context.Context, _ *v1.StatusReq) (*v1.StatusRes, error)
 		FaceQuality(ctx context.Context, req *v1.FaceQualityReq) (*v1.FaceQualityRes, error)
-		LivenessSession(ctx context.Context, req *v1.LivenessSessionReq) (*v1.LivenessSessionRes, error)
+		LivenessSession(ctx context.Context, _ *v1.LivenessSessionReq) (*v1.LivenessSessionRes, error)
 		RealPerson(ctx context.Context, req *v1.RealPersonReq) (*v1.RealPersonRes, error)
 	}
 )

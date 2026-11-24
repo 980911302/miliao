@@ -21,4 +21,7 @@ type VipDailyUsage struct {
 	FemaleChatUsed any         //
 	CreatedAt      *gtime.Time //
 	UpdatedAt      *gtime.Time //
+	WechatGranted  any         //
+	ChatGranted    any         //
+	VideoGranted   any         //
 }

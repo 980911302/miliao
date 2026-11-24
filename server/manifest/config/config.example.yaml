@@ -1,0 +1,18 @@
+server:
+  address:     ":8000"
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+
+logger:
+  level:  "all"
+  stdout: true
+
+database:
+  default:
+    type:  "pgsql"
+    debug: false
+
+redis:
+  default:
+    address: "127.0.0.1:6379"
+    db:      0

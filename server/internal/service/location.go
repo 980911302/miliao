@@ -15,7 +15,7 @@ type (
 		Report(ctx context.Context, req *v1.ReportReq) (*v1.ReportRes, error)
 		History(ctx context.Context, req *v1.HistoryReq) (*v1.HistoryRes, error)
 		POISearch(ctx context.Context, req *v1.POISearchReq) (*v1.POISearchRes, error)
-		Cities(ctx context.Context, req *v1.CitiesReq) (*v1.CitiesRes, error)
+		Cities(_ context.Context, _ *v1.CitiesReq) (*v1.CitiesRes, error)
 	}
 )
 

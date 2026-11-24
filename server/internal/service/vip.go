@@ -12,8 +12,8 @@ import (
 
 type (
 	IVip interface {
-		Products(ctx context.Context, req *v1.ProductsReq) (*v1.ProductsRes, error)
-		Status(ctx context.Context, req *v1.StatusReq) (*v1.StatusRes, error)
+		Products(ctx context.Context, _ *v1.ProductsReq) (*v1.ProductsRes, error)
+		Status(ctx context.Context, _ *v1.StatusReq) (*v1.StatusRes, error)
 		Authorize(ctx context.Context, req *v1.AuthorizeReq) (*v1.AuthorizeRes, error)
 	}
 )

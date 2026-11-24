@@ -15462,7 +15462,7 @@
                 }
               }
             },
-            "description": "仅验签和核销成功返回success，失败返回fail；当前支付业务占位一律fail"
+            "description": "仅RSA2验签与幂等核销均成功时返回success，其余情况一律返回fail"
           }
         },
         "summary": "支付宝异步回调严格验签失败返回fail",

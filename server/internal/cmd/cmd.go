@@ -28,8 +28,10 @@ import (
 
 	"server/internal/controller/health"
 	"server/internal/logic/access"
+	userlogic "server/internal/logic/user"
 	"server/internal/pkg/middleware"
 	"server/internal/pkg/response"
+	"server/internal/pkg/wshttp"
 )
 
 var (
@@ -39,6 +41,7 @@ var (
 		Brief: "start miliao http/ws server",
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			s := NewServer()
+			userlogic.RegisterDailyQuotaCron(ctx)
 			if err := s.Start(); err != nil {
 				return err
 			}
@@ -59,6 +62,7 @@ var (
 			}
 			s := NewServer()
 			s.SetPort(0)
+			s.SetOpenApiPath("/api.json")
 			// 触发路由与 OpenAPI 构建（随机空闲端口瞬时启动后立即关闭）
 			if err := s.Start(); err != nil {
 				return err
@@ -95,8 +99,8 @@ func init() {
 }
 
 // NewServer 统一装配路由分组、响应信封与 OpenAPI 信息。
-func NewServer() *ghttp.Server {
-	s := g.Server()
+func NewServer(name ...any) *ghttp.Server {
+	s := g.Server(name...)
 	oai := s.GetOpenApi()
 	oai.Components.SecuritySchemes = goai.SecuritySchemes{
 		"AppJWT":   {Value: &goai.SecurityScheme{Type: "http", Scheme: "bearer", BearerFormat: "JWT", Description: "独立App JWT，aud=app"}},
@@ -110,7 +114,7 @@ func NewServer() *ghttp.Server {
 	oai.Info.Description = "HarmonyOS 原生端与管理后台共用契约规范（GoFrame v2）"
 
 	s.Group("/", func(group *ghttp.RouterGroup) {
-		group.Middleware(response.MiddlewareHandlerResponse, middleware.Auth)
+		group.Middleware(response.MiddlewareHandlerResponse, middleware.Auth, wshttp.Middleware)
 		group.Bind(
 			health.NewV1(),
 			config.NewV1(),
