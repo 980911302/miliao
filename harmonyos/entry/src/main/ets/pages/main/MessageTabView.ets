@@ -1,8 +1,7 @@
 import { SharedConversation } from '../../api/Models';
-import { WSFrameType } from '../../api/WSProtocol';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { AppIcon, EmptyStateView } from '../../components/CommonWidgets';
+import { AppIcon, BreathingDot, demoAvatarResource, EmptyStateView, VipTierBadges } from '../../components/CommonWidgets';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { WSClient, WSListeners } from '../../core/network/WSClient';
 import { ApiService } from '../../services/ApiService';
@@ -84,21 +83,40 @@ export struct MessageTabView {
 
   build() {
     Column() {
-      Row() {
-        Text('消息中心')
+      Row({ space: 8 }) {
+        Text('消息')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
           .fontColor(AppColors.INK)
-        Text(this.store.wsConnected ? ' · 已连接' : ' · 连接中')
-          .fontSize(12)
-          .fontColor(this.store.wsConnected ? AppColors.ONLINE : AppColors.MUTED)
+        Row({ space: 4 }) {
+          if (this.store.wsConnected) {
+            BreathingDot()
+          } else {
+            Circle({ width: 6, height: 6 }).fill(AppColors.MUTED)
+          }
+          Text(this.store.wsConnected ? '实时在线' : '重连中')
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.store.wsConnected ? AppColors.ONLINE : AppColors.MUTED)
+        }
+        .backgroundColor(this.store.wsConnected ? '#ECFDF5' : '#F1F5F9')
+        .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+        .borderRadius(10)
+
         Blank()
-        Text(`WS ${WSFrameType.WSFramePing.length > 0 ? '在线' : ''}`)
-          .fontSize(12)
-          .fontColor(AppColors.SUBTLE)
-          .onClick(() => {
-            this.loadConversations();
-          })
+
+        Row({ space: 4 }) {
+          AppIcon({ src: $r('app.media.ic_refresh'), iconSize: 13, tint: AppColors.SUBTLE })
+          Text('刷新')
+            .fontSize(12)
+            .fontColor(AppColors.SUBTLE)
+        }
+        .backgroundColor('#F6F7FB')
+        .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+        .borderRadius(13)
+        .onClick(() => {
+          this.loadConversations();
+        })
       }
       .width('100%')
       .height(54)
@@ -224,33 +242,33 @@ export struct MessageTabView {
             ForEach(this.conversations, (conv: SharedConversation) => {
               ListItem() {
                 Row({ space: 12 }) {
-                  if (conv.peer.avatar.length > 0) {
-                    Image(conv.peer.avatar)
-                      .width(48)
-                      .height(48)
-                      .borderRadius(24)
-                      .objectFit(ImageFit.Cover)
-                  } else {
-                    Column() {
-                      Text(conv.peer.nickname.slice(0, 1))
-                        .fontSize(18)
-                        .fontWeight(FontWeight.Bold)
-                        .fontColor(AppColors.PRIMARY)
+                  Stack({ alignContent: Alignment.BottomEnd }) {
+                    if (conv.peer.avatar.length > 0) {
+                      Image(conv.peer.avatar)
+                        .width(48)
+                        .height(48)
+                        .borderRadius(24)
+                        .objectFit(ImageFit.Cover)
+                    } else {
+                      Image(demoAvatarResource(conv.peer.userId))
+                        .width(48)
+                        .height(48)
+                        .borderRadius(24)
+                        .objectFit(ImageFit.Cover)
                     }
-                    .width(48)
-                    .height(48)
-                    .borderRadius(24)
-                    .backgroundColor(AppColors.PRIMARY_SOFT)
-                    .justifyContent(FlexAlign.Center)
+                    Circle({ width: 10, height: 10 })
+                      .fill(conv.peer.online ? AppColors.ONLINE : '#CBD5E1')
+                      .border({ width: 1.5, color: '#FFFFFF', radius: 5 })
                   }
 
                   Column({ space: 4 }) {
-                    Row() {
+                    Row({ space: 6 }) {
                       Text(conv.peer.nickname.length > 0 ? conv.peer.nickname : `用户${conv.peer.userId}`)
                         .fontSize(15)
                         .fontWeight(FontWeight.Bold)
                         .fontColor(AppColors.INK)
-                        .layoutWeight(1)
+                      VipTierBadges({ vip: conv.peer.vip, svip: conv.peer.svip })
+                      Blank()
                       Text(FormatUtil.formatUnixDateTime(conv.lastMessageAt))
                         .fontSize(11)
                         .fontColor(AppColors.MUTED)

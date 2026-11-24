@@ -1,7 +1,7 @@
 import { SharedMembership } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
-import { AppIcon, VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
+import { AppIcon, demoAvatarResource, VerifyBadges, VipTierBadges } from '../../components/CommonWidgets';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
 import { AppStore, ChatRouteParam, NavParamId, SocialListParam } from '../../state/AppStore';
@@ -51,17 +51,11 @@ export struct MineTabView {
                 .borderRadius(34)
                 .objectFit(ImageFit.Cover)
             } else {
-              Column() {
-                Text(this.store.me ? this.store.me.nickname.slice(0, 1) : '我')
-                  .fontSize(26)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor(AppColors.PRIMARY)
-              }
-              .width(68)
-              .height(68)
-              .borderRadius(34)
-              .backgroundColor(AppColors.PRIMARY_SOFT)
-              .justifyContent(FlexAlign.Center)
+              Image(demoAvatarResource(this.store.me ? this.store.me.userId : 1))
+                .width(68)
+                .height(68)
+                .borderRadius(34)
+                .objectFit(ImageFit.Cover)
             }
 
             Column({ space: 5 }) {
@@ -113,49 +107,60 @@ export struct MineTabView {
         .backgroundColor('#FFFFFF')
         .borderRadius(16)
 
-        // VIP / SVIP Card
-        Column({ space: 10 }) {
+        // Obsidian-Gold VIP / SVIP & Quota Card
+        Column({ space: 12 }) {
           Row() {
             Column({ space: 4 }) {
-              Text('会员中心 · VIP / SVIP')
-                .fontSize(16)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#78350F')
-              Text(`VIP: ${this.membershipSummary('vip')}  |  SVIP: ${this.membershipSummary('svip')}`)
-                .fontSize(12)
-                .fontColor('#92400E')
+              Row({ space: 6 }) {
+                AppIcon({ src: $r('app.media.ic_crown'), iconSize: 15, tint: AppColors.SVIP_GOLD })
+                Text('会员中心 · VIP / SVIP')
+                  .fontSize(16)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(AppColors.SVIP_GOLD)
+              }
+              Text(`VIP: ${this.membershipSummary('vip')}  ｜  SVIP: ${this.membershipSummary('svip')}`)
+                .fontSize(11)
+                .fontColor('#D6D3D1')
             }
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
 
-            Button(this.store.isMember() ? '续费 / 升级' : '立即开通')
-              .type(ButtonType.Capsule)
-              .height(34)
-              .backgroundColor('#B45309')
-              .fontColor('#FFFFFF')
+            Text(this.store.isMember() ? '续费 / 升级' : '立即开通')
               .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.SVIP_DARK)
+              .backgroundColor(AppColors.SVIP_GOLD)
+              .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+              .borderRadius(14)
           }
           .width('100%')
 
           Row() {
             Text(`今日微信:${this.store.vipStatus.quota.wechatRemaining}`)
               .fontSize(11)
-              .fontColor('#78350F')
+              .fontWeight(FontWeight.Medium)
+              .fontColor(AppColors.SVIP_GOLD)
             Blank()
-            Text(`聊天:${this.store.vipStatus.quota.chatRemaining}${this.store.vipStatus.quota.femaleChatRemaining > 0 ? '(女免+' + this.store.vipStatus.quota.femaleChatRemaining + ')' : ''}`)
+            Text(`私信:${this.store.vipStatus.quota.chatRemaining}${this.store.vipStatus.quota.femaleChatRemaining > 0 ? '(女免+' + this.store.vipStatus.quota.femaleChatRemaining + ')' : ''}`)
               .fontSize(11)
-              .fontColor('#78350F')
+              .fontWeight(FontWeight.Medium)
+              .fontColor(AppColors.SVIP_GOLD)
             Blank()
             Text(`视频:${this.store.vipStatus.quota.videoRemaining}`)
               .fontSize(11)
-              .fontColor('#78350F')
+              .fontWeight(FontWeight.Medium)
+              .fontColor(AppColors.SVIP_GOLD)
           }
           .width('100%')
+          .padding({ top: 8 })
+          .border({ width: { top: 0.5 }, color: '#33F6D365' })
         }
         .width('100%')
         .padding(16)
-        .backgroundColor('#FEF3C7')
-        .borderRadius(16)
+        .backgroundColor(AppColors.SVIP_DARK)
+        .border({ width: 1, color: '#66F6D365' })
+        .borderRadius(18)
+        .shadow({ radius: 14, color: '#1A0F172A', offsetY: 4 })
         .onClick(() => {
           this.store.pathStack.pushPathByName(RouteNames.VIP_CENTER, null);
         })
