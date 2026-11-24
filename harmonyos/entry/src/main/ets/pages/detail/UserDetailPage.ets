@@ -159,12 +159,12 @@ export struct UserDetailPage {
           } else if (this.profile) {
             Scroll() {
               Column({ space: 12 }) {
-                // Hero Avatar + Verify + Album Strip
+                // Immersive Hero Portrait + Floating Top Actions + Album Strip
                 Stack({ alignContent: Alignment.BottomStart }) {
                   if (this.profile.avatar.length > 0) {
                     Image(this.profile.avatar)
                       .width('100%')
-                      .height(300)
+                      .height(348)
                       .objectFit(ImageFit.Cover)
                       .onClick(() => {
                         if (this.profile && this.profile.avatar.length > 0) {
@@ -174,14 +174,26 @@ export struct UserDetailPage {
                   } else {
                     Column() {
                       Text(this.profile.nickname.slice(0, 1))
-                        .fontSize(54)
+                        .fontSize(60)
+                        .fontWeight(FontWeight.Bold)
                         .fontColor(AppColors.PRIMARY)
                     }
                     .width('100%')
-                    .height(300)
-                    .backgroundColor(AppColors.PRIMARY_SOFT)
+                    .height(348)
+                    .linearGradient({
+                      direction: GradientDirection.Bottom,
+                      colors: [['#FFE4E9', 0.0], ['#FECDD3', 1.0]]
+                    })
                     .justifyContent(FlexAlign.Center)
                   }
+
+                  Column()
+                    .width('100%')
+                    .height(140)
+                    .linearGradient({
+                      direction: GradientDirection.Bottom,
+                      colors: [['#00090D16', 0.0], ['#B3090D16', 1.0]]
+                    })
 
                   Row() {
                     VerifyBadges({
@@ -194,9 +206,9 @@ export struct UserDetailPage {
                       Row({ space: 6 }) {
                         ForEach(this.profile.photos.slice(0, 4), (ph: SharedPhoto) => {
                           Image(ph.url)
-                            .width(44)
-                            .height(44)
-                            .borderRadius(8)
+                            .width(46)
+                            .height(46)
+                            .borderRadius(10)
                             .border({ width: 1.5, color: '#FFFFFF' })
                             .objectFit(ImageFit.Cover)
                             .onClick(() => {
@@ -207,26 +219,30 @@ export struct UserDetailPage {
                     }
                   }
                   .width('100%')
-                  .padding(14)
+                  .padding({ left: 16, right: 16, bottom: 34 })
                 }
                 .width('100%')
 
-                // Identity Card
-                Column({ space: 8 }) {
+                // Overlapping Rounded Sheet Card
+                Column({ space: 10 }) {
                   Row({ space: 8 }) {
                     Text(this.profile.nickname)
-                      .fontSize(22)
+                      .fontSize(23)
                       .fontWeight(FontWeight.Bold)
                       .fontColor(AppColors.INK)
                     VipTierBadges({ vip: this.profile.vip, svip: this.profile.svip })
                     Blank()
                     Text(FormatUtil.formatRelativeOnline(this.profile.online, this.profile.lastActiveAt))
                       .fontSize(12)
+                      .fontWeight(FontWeight.Medium)
                       .fontColor(this.profile.online ? AppColors.ONLINE : AppColors.SUBTLE)
+                      .backgroundColor(this.profile.online ? '#ECFDF5' : '#F1F5F9')
+                      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                      .borderRadius(10)
                   }
                   .width('100%')
 
-                  Text(`${this.profile.city.length > 0 ? this.profile.city : '未开启定位'} · IP属地:${this.profile.ipRegion.length > 0 ? this.profile.ipRegion : '未知'}${this.profile.distanceKm !== null ? ' · ' + FormatUtil.formatDistance(this.profile.distanceKm) : ' · 距离已隐藏'}`)
+                  Text(`${this.profile.city.length > 0 ? this.profile.city : '未开启定位'} · IP属地 ${this.profile.ipRegion.length > 0 ? this.profile.ipRegion : '未知'}${this.profile.distanceKm !== null ? ' · 距你 ' + FormatUtil.formatDistance(this.profile.distanceKm) : ' · 距离已隐藏'}`)
                     .fontSize(13)
                     .fontColor(AppColors.SUBTLE)
                     .width('100%')
@@ -234,20 +250,24 @@ export struct UserDetailPage {
                   if (this.profile.signature.length > 0) {
                     Text(this.profile.signature)
                       .fontSize(14)
+                      .lineHeight(20)
                       .fontColor(AppColors.INK)
                       .width('100%')
                   }
 
-                  Row({ space: 20 }) {
-                    Text(`关注 ${this.profile.followCount}`).fontSize(13).fontColor(AppColors.SUBTLE)
-                    Text(`粉丝 ${this.profile.fanCount}`).fontSize(13).fontColor(AppColors.SUBTLE)
-                    Text(`获赞 ${this.profile.likeCount}`).fontSize(13).fontColor(AppColors.SUBTLE)
+                  Row({ space: 22 }) {
+                    Text(`关注 ${this.profile.followCount}`).fontSize(13).fontWeight(FontWeight.Medium).fontColor(AppColors.SUBTLE)
+                    Text(`粉丝 ${this.profile.fanCount}`).fontSize(13).fontWeight(FontWeight.Medium).fontColor(AppColors.SUBTLE)
+                    Text(`获赞 ${this.profile.likeCount}`).fontSize(13).fontWeight(FontWeight.Medium).fontColor(AppColors.SUBTLE)
                   }
                   .width('100%')
+                  .padding({ top: 4 })
                 }
                 .width('100%')
-                .padding(16)
+                .padding({ left: 18, right: 18, top: 20, bottom: 16 })
+                .margin({ top: -24 })
                 .backgroundColor('#FFFFFF')
+                .borderRadius({ topLeft: 26, topRight: 26 })
 
                 // 3-tab Switcher (资料 / 动态 / 视频)
                 Row() {

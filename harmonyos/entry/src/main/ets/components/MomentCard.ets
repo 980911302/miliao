@@ -1,3 +1,4 @@
+import { curves } from '@kit.ArkUI';
 import { SharedMoment } from '../api/Models';
 import { AppColors } from '../common/AppConfig';
 import { FormatUtil } from '../common/FormatUtil';
@@ -14,28 +15,46 @@ export struct MomentCard {
   @Event onReportAuthor: (momentId: number, authorUserId: number) => void = () => {};
   @Event onDeleteMoment: (momentId: number) => void = () => {};
 
+  @Local likeScale: number = 1.0;
+
+  private bounceHeart(): void {
+    this.likeScale = 1.38;
+    setTimeout(() => {
+      try {
+        this.getUIContext().animateTo({
+          curve: curves.springMotion(0.28, 0.55)
+        }, () => {
+          this.likeScale = 1.0;
+        });
+      } catch (_err) {
+        this.likeScale = 1.0;
+      }
+    }, 30);
+  }
+
   build() {
-    Column({ space: 10 }) {
+    Column({ space: 12 }) {
       Row({ space: 10 }) {
         if (this.item.author.avatar.length > 0) {
           Image(this.item.author.avatar)
-            .width(42)
-            .height(42)
-            .borderRadius(21)
+            .width(44)
+            .height(44)
+            .borderRadius(22)
             .objectFit(ImageFit.Cover)
+            .border({ width: 1.5, color: AppColors.PRIMARY_SOFT })
             .onClick(() => {
               this.onOpenAuthor(this.item.author.userId);
             })
         } else {
           Column() {
-            Text(this.item.author.nickname.slice(0, 1))
-              .fontSize(16)
+            Text(this.item.author.nickname.length > 0 ? this.item.author.nickname.slice(0, 1) : '友')
+              .fontSize(17)
               .fontWeight(FontWeight.Bold)
               .fontColor(AppColors.PRIMARY)
           }
-          .width(42)
-          .height(42)
-          .borderRadius(21)
+          .width(44)
+          .height(44)
+          .borderRadius(22)
           .backgroundColor(AppColors.PRIMARY_SOFT)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
@@ -43,7 +62,7 @@ export struct MomentCard {
           })
         }
 
-        Column({ space: 3 }) {
+        Column({ space: 4 }) {
           Row({ space: 6 }) {
             Text(this.item.author.nickname)
               .fontSize(15)
@@ -56,7 +75,7 @@ export struct MomentCard {
               video: this.item.author.videoVerified
             })
           }
-          Text(`${FormatUtil.formatUnixDateTime(this.item.createdAt)} · ${this.item.city.length > 0 ? this.item.city : '未知城市'}${this.item.ipRegion.length > 0 ? ' · IP:' + this.item.ipRegion : ''}`)
+          Text(`${FormatUtil.formatUnixDateTime(this.item.createdAt)} · ${this.item.city.length > 0 ? this.item.city : '同城'}${this.item.ipRegion.length > 0 ? ' · IP属地 ' + this.item.ipRegion : ''}`)
             .fontSize(11)
             .fontColor(AppColors.MUTED)
         }
@@ -70,15 +89,18 @@ export struct MomentCard {
           Text('删除')
             .fontSize(12)
             .fontColor(AppColors.DANGER)
-            .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+            .backgroundColor('#FEF2F2')
+            .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+            .borderRadius(10)
             .onClick(() => {
               this.onDeleteMoment(this.item.id);
             })
         } else {
           Text('•••')
             .fontSize(14)
+            .fontWeight(FontWeight.Bold)
             .fontColor(AppColors.MUTED)
-            .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+            .padding({ left: 8, right: 6, top: 4, bottom: 4 })
             .onClick(() => {
               this.onReportAuthor(this.item.id, this.item.author.userId);
             })
@@ -88,8 +110,8 @@ export struct MomentCard {
 
       if (this.item.content.length > 0) {
         Text(this.item.content)
-          .fontSize(14)
-          .lineHeight(21)
+          .fontSize(15)
+          .lineHeight(23)
           .fontColor(AppColors.INK)
           .width('100%')
       }
@@ -99,19 +121,24 @@ export struct MomentCard {
           if (this.item.coverUrl.length > 0) {
             Image(this.item.coverUrl)
               .width('100%')
-              .height(210)
+              .height(216)
               .objectFit(ImageFit.Cover)
-              .borderRadius(12)
+              .borderRadius(14)
           } else {
-            Column().width('100%').height(210).backgroundColor('#0F172A').borderRadius(12)
+            Column().width('100%').height(216).backgroundColor('#0F172A').borderRadius(14)
           }
-          Text('▶ 播放视频')
-            .fontSize(14)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FFFFFF')
-            .backgroundColor('#80000000')
-            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-            .borderRadius(20)
+          Row({ space: 6 }) {
+            Text('▶')
+              .fontSize(13)
+              .fontColor('#FFFFFF')
+            Text('播放短视频')
+              .fontSize(13)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+          }
+          .backgroundColor('#8C090D16')
+          .padding({ left: 16, right: 18, top: 9, bottom: 9 })
+          .borderRadius(20)
         }
         .width('100%')
         .onClick(() => {
@@ -121,10 +148,10 @@ export struct MomentCard {
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
           ForEach(this.item.mediaUrls, (imgUrl: string) => {
             Image(imgUrl)
-              .width(this.item.mediaUrls.length === 1 ? '66%' : '31%')
-              .height(this.item.mediaUrls.length === 1 ? 200 : 104)
+              .width(this.item.mediaUrls.length === 1 ? '68%' : (this.item.mediaUrls.length === 2 ? '47%' : '31%'))
+              .height(this.item.mediaUrls.length === 1 ? 210 : (this.item.mediaUrls.length === 2 ? 150 : 106))
               .objectFit(ImageFit.Cover)
-              .borderRadius(8)
+              .borderRadius(12)
               .margin({ right: 6, bottom: 6 })
           }, (imgUrl: string, idx: number) => idx.toString() + '-' + imgUrl)
         }
@@ -133,38 +160,51 @@ export struct MomentCard {
 
       Row() {
         Row({ space: 6 }) {
-          Text(this.item.liked ? '❤️ 已赞' : '🤍 点赞')
-            .fontSize(13)
+          Text(this.item.liked ? '♥' : '♡')
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
             .fontColor(this.item.liked ? AppColors.PRIMARY : AppColors.SUBTLE)
-          Text(this.item.likeCount.toString())
+            .scale({ x: this.likeScale, y: this.likeScale })
+          Text(this.item.likeCount > 0 ? this.item.likeCount.toString() : '赞')
             .fontSize(13)
+            .fontWeight(FontWeight.Medium)
             .fontColor(this.item.liked ? AppColors.PRIMARY : AppColors.SUBTLE)
         }
-        .padding({ top: 6, bottom: 6, right: 16 })
+        .backgroundColor(this.item.liked ? AppColors.PRIMARY_SOFT : '#F6F7FB')
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .borderRadius(16)
         .onClick(() => {
+          this.bounceHeart();
           this.onToggleLike(this.item.id, this.item.liked);
         })
 
         Blank()
 
         if (!this.showDelete) {
-          Text('💬 打招呼')
-            .fontSize(12)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(AppColors.PRIMARY)
-            .backgroundColor(AppColors.PRIMARY_SOFT)
-            .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-            .borderRadius(14)
-            .onClick(() => {
-              this.onSayHi(this.item.author.userId, this.item.author.nickname, this.item.author.avatar);
-            })
+          Row({ space: 4 }) {
+            Text('私信搭讪')
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+          }
+          .linearGradient({
+            direction: GradientDirection.Right,
+            colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+          })
+          .padding({ left: 14, right: 14, top: 7, bottom: 7 })
+          .borderRadius(16)
+          .shadow({ radius: 8, color: '#33FF4D6D', offsetY: 3 })
+          .onClick(() => {
+            this.onSayHi(this.item.author.userId, this.item.author.nickname, this.item.author.avatar);
+          })
         }
       }
       .width('100%')
     }
     .width('100%')
-    .padding(14)
+    .padding(16)
     .backgroundColor(AppColors.CARD)
-    .borderRadius(14)
+    .borderRadius(18)
+    .shadow({ radius: 12, color: '#0D0F172A', offsetY: 4 })
   }
 }

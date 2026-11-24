@@ -1,3 +1,4 @@
+import { curves } from '@kit.ArkUI';
 import { AppColors } from '../common/AppConfig';
 
 @ComponentV2
@@ -11,15 +12,21 @@ export struct TopNavBar {
   build() {
     Row() {
       if (this.showBack) {
-        Text('‹ 返回')
-          .fontSize(15)
-          .fontColor(AppColors.INK)
-          .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-          .onClick(() => {
-            this.onBack();
-          })
+        Row({ space: 4 }) {
+          Text('‹')
+            .fontSize(22)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(AppColors.INK)
+          Text('返回')
+            .fontSize(14)
+            .fontColor(AppColors.INK)
+        }
+        .padding({ left: 14, right: 12, top: 8, bottom: 8 })
+        .onClick(() => {
+          this.onBack();
+        })
       } else {
-        Blank().width(64)
+        Blank().width(68)
       }
 
       Text(this.title)
@@ -33,21 +40,62 @@ export struct TopNavBar {
 
       if (this.rightText.length > 0) {
         Text(this.rightText)
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
+          .fontSize(13)
+          .fontWeight(FontWeight.Bold)
           .fontColor(AppColors.PRIMARY)
-          .padding({ left: 12, right: 14, top: 8, bottom: 8 })
+          .backgroundColor(AppColors.PRIMARY_SOFT)
+          .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+          .borderRadius(14)
+          .margin({ right: 14 })
           .onClick(() => {
             this.onRightClick();
           })
       } else {
-        Blank().width(64)
+        Blank().width(68)
       }
     }
     .width('100%')
-    .height(52)
-    .backgroundColor(AppColors.CARD)
-    .border({ width: { bottom: 1 }, color: AppColors.BORDER })
+    .height(54)
+    .backgroundColor('#FAFFFFFF')
+    .backgroundBlurStyle(BlurStyle.Thin)
+    .border({ width: { bottom: 0.5 }, color: AppColors.BORDER })
+  }
+}
+
+@ComponentV2
+export struct BreathingDot {
+  @Local pulseScale: number = 1.0;
+  @Local pulseAlpha: number = 0.65;
+
+  aboutToAppear(): void {
+    setTimeout(() => {
+      try {
+        this.getUIContext().animateTo({
+          duration: 1400,
+          curve: Curve.EaseInOut,
+          iterations: -1,
+          playMode: PlayMode.Alternate
+        }, () => {
+          this.pulseScale = 1.65;
+          this.pulseAlpha = 0.12;
+        });
+      } catch (_err) {
+        // Ignore animation error when offscreen.
+      }
+    }, 60);
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.Center }) {
+      Circle({ width: 9, height: 9 })
+        .fill(AppColors.ONLINE)
+        .scale({ x: this.pulseScale, y: this.pulseScale })
+        .opacity(this.pulseAlpha)
+      Circle({ width: 6, height: 6 })
+        .fill(AppColors.ONLINE)
+    }
+    .width(10)
+    .height(10)
   }
 }
 
@@ -60,31 +108,40 @@ export struct VerifyBadges {
   build() {
     Row({ space: 4 }) {
       if (this.realPerson) {
-        Text('真人')
-          .fontSize(10)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-          .backgroundColor('#0EA5E9')
-          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          .borderRadius(4)
+        Row({ space: 2 }) {
+          Text('✓')
+            .fontSize(9)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+          Text('真人')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .linearGradient({
+          direction: GradientDirection.Right,
+          colors: [['#0284C7', 0.0], ['#38BDF8', 1.0]]
+        })
+        .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+        .borderRadius(6)
       }
       if (this.album) {
-        Text('相册')
+        Text('相册✓')
           .fontSize(10)
           .fontWeight(FontWeight.Medium)
           .fontColor('#FFFFFF')
-          .backgroundColor('#10B981')
-          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          .borderRadius(4)
+          .backgroundColor('#059669')
+          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .borderRadius(6)
       }
       if (this.video) {
-        Text('视频')
+        Text('视频✓')
           .fontSize(10)
           .fontWeight(FontWeight.Medium)
           .fontColor('#FFFFFF')
-          .backgroundColor('#F59E0B')
-          .padding({ left: 5, right: 5, top: 2, bottom: 2 })
-          .borderRadius(4)
+          .backgroundColor('#D97706')
+          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .borderRadius(6)
       }
     }
   }
@@ -101,18 +158,23 @@ export struct VipTierBadges {
         Text('SVIP')
           .fontSize(10)
           .fontWeight(FontWeight.Bold)
-          .fontColor(AppColors.SVIP_TEXT)
-          .backgroundColor(AppColors.SVIP_BG)
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .borderRadius(4)
+          .letterSpacing(0.5)
+          .fontColor(AppColors.SVIP_GOLD)
+          .backgroundColor(AppColors.SVIP_DARK)
+          .border({ width: 0.5, color: '#80F6D365' })
+          .padding({ left: 7, right: 7, top: 2, bottom: 2 })
+          .borderRadius(6)
       } else if (this.vip) {
         Text('VIP')
           .fontSize(10)
           .fontWeight(FontWeight.Bold)
-          .fontColor(AppColors.VIP_TEXT)
-          .backgroundColor(AppColors.VIP_BG)
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .borderRadius(4)
+          .fontColor('#FFFFFF')
+          .linearGradient({
+            direction: GradientDirection.Right,
+            colors: [['#7C3AED', 0.0], ['#A855F7', 1.0]]
+          })
+          .padding({ left: 7, right: 7, top: 2, bottom: 2 })
+          .borderRadius(6)
       }
     }
   }
@@ -122,22 +184,50 @@ export struct VipTierBadges {
 export struct EmptyStateView {
   @Param title: string = '暂无数据';
   @Param subtitle: string = '';
+  @Local floatY: number = 0;
+
+  aboutToAppear(): void {
+    try {
+      this.getUIContext().animateTo({
+        duration: 1800,
+        curve: curves.springMotion(0.6, 0.85),
+        iterations: -1,
+        playMode: PlayMode.Alternate
+      }, () => {
+        this.floatY = -5;
+      });
+    } catch (_err) {
+      // Ignore offscreen animation.
+    }
+  }
 
   build() {
-    Column({ space: 8 }) {
+    Column({ space: 10 }) {
+      Stack({ alignContent: Alignment.Center }) {
+        Circle({ width: 64, height: 64 })
+          .fill(AppColors.PRIMARY_SOFT)
+        Circle({ width: 28, height: 28 })
+          .stroke(AppColors.PRIMARY)
+          .strokeWidth(2.5)
+          .fill('#00000000')
+      }
+      .translate({ y: this.floatY })
+      .margin({ bottom: 4 })
+
       Text(this.title)
         .fontSize(15)
-        .fontWeight(FontWeight.Medium)
+        .fontWeight(FontWeight.Bold)
         .fontColor(AppColors.SUBTLE)
       if (this.subtitle.length > 0) {
         Text(this.subtitle)
-          .fontSize(13)
+          .fontSize(12)
+          .lineHeight(18)
           .fontColor(AppColors.MUTED)
           .textAlign(TextAlign.Center)
       }
     }
     .width('100%')
-    .padding({ top: 64, bottom: 64, left: 24, right: 24 })
+    .padding({ top: 72, bottom: 72, left: 28, right: 28 })
     .justifyContent(FlexAlign.Center)
   }
 }

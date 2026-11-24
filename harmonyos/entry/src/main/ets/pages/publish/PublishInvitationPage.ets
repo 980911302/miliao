@@ -93,16 +93,21 @@ export struct PublishInvitationPage {
             Text('选择活动场景').fontSize(13).fontColor(AppColors.SUBTLE).width('100%')
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(AppConfig.SCENES, (sc: SceneOption) => {
-                Text(`${sc.emoji} ${sc.label}`)
-                  .fontSize(13)
-                  .fontColor(this.scene === sc.key ? '#FFFFFF' : AppColors.INK)
-                  .backgroundColor(this.scene === sc.key ? AppColors.PRIMARY : '#FFFFFF')
-                  .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-                  .borderRadius(16)
-                  .margin({ right: 8, bottom: 8 })
-                  .onClick(() => {
-                    this.scene = sc.key;
-                  })
+                Row({ space: 6 }) {
+                  Circle({ width: 6, height: 6 })
+                    .fill(this.scene === sc.key ? '#FFFFFF' : sc.accent)
+                  Text(sc.label)
+                    .fontSize(13)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(this.scene === sc.key ? '#FFFFFF' : AppColors.INK)
+                }
+                .backgroundColor(this.scene === sc.key ? AppColors.PRIMARY : '#FFFFFF')
+                .padding({ left: 13, right: 14, top: 8, bottom: 8 })
+                .borderRadius(16)
+                .margin({ right: 8, bottom: 8 })
+                .onClick(() => {
+                  this.scene = sc.key;
+                })
               }, (sc: SceneOption) => sc.key)
             }
 

@@ -84,22 +84,33 @@ export struct InvitationTabView {
       Scroll() {
         Row({ space: 8 }) {
           ForEach(AppConfig.SCENES, (sc: SceneOption) => {
-            Text(`${sc.emoji} ${sc.label}`)
-              .fontSize(13)
-              .fontWeight(this.activeScene === sc.key ? FontWeight.Bold : FontWeight.Normal)
-              .fontColor(this.activeScene === sc.key ? '#FFFFFF' : AppColors.INK)
-              .backgroundColor(this.activeScene === sc.key ? AppColors.PRIMARY : '#F1F5F9')
-              .padding({ left: 12, right: 12, top: 7, bottom: 7 })
-              .borderRadius(16)
-              .onClick(() => {
-                if (this.activeScene !== sc.key) {
+            Row({ space: 6 }) {
+              Circle({ width: 6, height: 6 })
+                .fill(this.activeScene === sc.key ? '#FFFFFF' : sc.accent)
+              Text(sc.label)
+                .fontSize(13)
+                .fontWeight(this.activeScene === sc.key ? FontWeight.Bold : FontWeight.Medium)
+                .fontColor(this.activeScene === sc.key ? '#FFFFFF' : AppColors.INK)
+            }
+            .backgroundColor(this.activeScene === sc.key ? AppColors.INK : '#FFFFFF')
+            .border({ width: 1, color: this.activeScene === sc.key ? AppColors.INK : AppColors.BORDER })
+            .padding({ left: 13, right: 14, top: 8, bottom: 8 })
+            .borderRadius(18)
+            .onClick(() => {
+              if (this.activeScene !== sc.key) {
+                try {
+                  this.getUIContext().animateTo({ duration: 200, curve: Curve.FastOutSlowIn }, () => {
+                    this.activeScene = sc.key;
+                  });
+                } catch (_err) {
                   this.activeScene = sc.key;
-                  this.loadInvitations();
                 }
-              })
+                this.loadInvitations();
+              }
+            })
           }, (sc: SceneOption) => sc.key)
         }
-        .padding({ left: 14, right: 14, top: 8, bottom: 10 })
+        .padding({ left: 16, right: 16, top: 8, bottom: 12 })
       }
       .scrollable(ScrollDirection.Horizontal)
       .scrollBar(BarState.Off)

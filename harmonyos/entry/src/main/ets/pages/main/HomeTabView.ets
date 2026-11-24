@@ -151,18 +151,29 @@ export struct HomeTabView {
 
   @Builder
   tabLabel(key: string, title: string) {
-    Column({ space: 4 }) {
+    Column({ space: 5 }) {
       Text(title)
-        .fontSize(this.activeTab === key ? 19 : 16)
+        .fontSize(this.activeTab === key ? 20 : 16)
         .fontWeight(this.activeTab === key ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.activeTab === key ? AppColors.INK : AppColors.SUBTLE)
-      if (this.activeTab === key) {
-        Divider().width(20).strokeWidth(3).color(AppColors.PRIMARY)
-      }
+        .fontColor(this.activeTab === key ? AppColors.INK : AppColors.MUTED)
+      Row()
+        .width(this.activeTab === key ? 22 : 0)
+        .height(4)
+        .borderRadius(2)
+        .linearGradient({
+          direction: GradientDirection.Right,
+          colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+        })
     }
     .onClick(() => {
       if (this.activeTab !== key) {
-        this.activeTab = key;
+        try {
+          this.getUIContext().animateTo({ duration: 220, curve: Curve.FastOutSlowIn }, () => {
+            this.activeTab = key;
+          });
+        } catch (_err) {
+          this.activeTab = key;
+        }
         this.loadUsers(true);
       }
     })

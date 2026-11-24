@@ -129,23 +129,31 @@ export struct VipCenterPage {
 
             Row({ space: 10 }) {
               ForEach(this.tiers, (t: SharedTierConfig) => {
-                Column({ space: 6 }) {
-                  Text(t.tier === 'svip' ? '👑 超级 SVIP' : '💎 普通 VIP')
+                Column({ space: 7 }) {
+                  Text(t.tier === 'svip' ? 'SVIP 超级尊享' : 'VIP 畅聊特权')
                     .fontSize(15)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(t.tier === 'svip' ? AppColors.SVIP_TEXT : AppColors.VIP_TEXT)
-                  Text(`每日看微信：${t.wechatQuota} 次`).fontSize(12).fontColor(AppColors.INK)
-                  Text(`每日发聊天：${t.chatQuota} 人`).fontSize(12).fontColor(AppColors.INK)
-                  Text(`每日看视频：${t.videoQuota} 条`).fontSize(12).fontColor(AppColors.INK)
-                  Text(t.tier === 'svip' ? '专属：隐身访问 / 隐藏距离 / 隐藏足迹' : '含发动态 / 高级筛选 / 完整来访记录')
+                    .fontColor(t.tier === 'svip' ? AppColors.SVIP_GOLD : AppColors.VIP_TEXT)
+                  Text(`每日解锁微信 ${t.wechatQuota} 次`)
+                    .fontSize(12)
+                    .fontColor(t.tier === 'svip' ? '#F8FAFC' : AppColors.INK)
+                  Text(`每日私信搭讪 ${t.chatQuota} 人`)
+                    .fontSize(12)
+                    .fontColor(t.tier === 'svip' ? '#F8FAFC' : AppColors.INK)
+                  Text(`每日认证视频 ${t.videoQuota} 条`)
+                    .fontSize(12)
+                    .fontColor(t.tier === 'svip' ? '#F8FAFC' : AppColors.INK)
+                  Text(t.tier === 'svip' ? '含隐身访问 · 隐藏距离 · 隐藏足迹' : '含发动态 · 高级筛选 · 完整来访')
                     .fontSize(11)
-                    .fontColor(AppColors.SUBTLE)
+                    .fontColor(t.tier === 'svip' ? '#D6D3D1' : AppColors.SUBTLE)
                 }
                 .layoutWeight(1)
-                .padding(12)
+                .padding(14)
                 .alignItems(HorizontalAlign.Start)
-                .backgroundColor(t.tier === 'svip' ? AppColors.SVIP_BG : AppColors.VIP_BG)
-                .borderRadius(14)
+                .backgroundColor(t.tier === 'svip' ? AppColors.SVIP_DARK : AppColors.VIP_BG)
+                .border({ width: 1, color: t.tier === 'svip' ? '#66F6D365' : '#DDD6FE' })
+                .borderRadius(16)
+                .shadow({ radius: 12, color: '#140F172A', offsetY: 4 })
               }, (t: SharedTierConfig) => t.tier)
             }
             .width('100%')

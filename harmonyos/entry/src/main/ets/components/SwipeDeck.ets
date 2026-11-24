@@ -1,3 +1,4 @@
+import { curves } from '@kit.ArkUI';
 import { SharedInvitation } from '../api/Models';
 import { AppColors } from '../common/AppConfig';
 import { FormatUtil } from '../common/FormatUtil';
@@ -11,78 +12,161 @@ export struct SwipeDeck {
   @Event onContact: (item: SharedInvitation) => void = () => {};
   @Event onOpenUser: (userId: number) => void = () => {};
 
+  @Local dragX: number = 0;
+  @Local dragY: number = 0;
+
+  private dragProgress(): number {
+    return Math.min(1.0, Math.abs(this.dragX) / 130.0);
+  }
+
+  private flyOutAndAdvance(direction: number): void {
+    try {
+      this.getUIContext().animateTo({
+        curve: curves.springMotion(0.32, 0.82)
+      }, () => {
+        this.dragX = direction * 420;
+        this.dragY = 24;
+      });
+      setTimeout(() => {
+        this.dragX = 0;
+        this.dragY = 0;
+        this.onNext();
+      }, 210);
+    } catch (_err) {
+      this.dragX = 0;
+      this.dragY = 0;
+      this.onNext();
+    }
+  }
+
+  private snapBack(): void {
+    try {
+      this.getUIContext().animateTo({
+        curve: curves.springMotion(0.38, 0.72)
+      }, () => {
+        this.dragX = 0;
+        this.dragY = 0;
+      });
+    } catch (_err) {
+      this.dragX = 0;
+      this.dragY = 0;
+    }
+  }
+
   build() {
-    Column({ space: 14 }) {
+    Column({ space: 16 }) {
       if (this.items.length === 0 || this.currentIndex >= this.items.length) {
         Column({ space: 12 }) {
-          Text('暂无更多邀约卡片')
+          Circle({ width: 56, height: 56 })
+            .fill(AppColors.PRIMARY_SOFT)
+          Text('当前场景邀约已浏览完毕')
             .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(AppColors.SUBTLE)
-          Text('切换顶部活动场景或点击右上角发布一条邀约吧')
+            .fontWeight(FontWeight.Bold)
+            .fontColor(AppColors.INK)
+          Text('切换上方场景标签或发起一条专属线下邀约')
             .fontSize(13)
             .fontColor(AppColors.MUTED)
         }
         .width('100%')
-        .height(420)
+        .height(440)
         .backgroundColor(AppColors.CARD)
-        .borderRadius(20)
+        .borderRadius(24)
+        .shadow({ radius: 18, color: '#120F172A', offsetY: 6 })
         .justifyContent(FlexAlign.Center)
       } else {
         Stack({ alignContent: Alignment.Center }) {
-          // 3rd layer preview card
+          // 3rd background card with dynamic lift
           if (this.currentIndex + 2 < this.items.length) {
             Column()
-              .width('88%')
-              .height(430)
-              .backgroundColor('#E2E8F0')
-              .borderRadius(20)
-              .translate({ y: 20 })
+              .width('100%')
+              .height(436)
+              .backgroundColor('#E9ECF4')
+              .borderRadius(24)
+              .scale({
+                x: 0.88 + this.dragProgress() * 0.05,
+                y: 0.88 + this.dragProgress() * 0.05
+              })
+              .translate({ y: 24 - this.dragProgress() * 10 })
           }
-          // 2nd layer preview card
+
+          // 2nd background card scaling smoothly toward foreground
           if (this.currentIndex + 1 < this.items.length) {
             Column()
-              .width('94%')
-              .height(430)
-              .backgroundColor('#CBD5E1')
-              .borderRadius(20)
-              .translate({ y: 10 })
+              .width('100%')
+              .height(436)
+              .backgroundColor('#F2F4F9')
+              .border({ width: 1, color: '#FFFFFF' })
+              .borderRadius(24)
+              .scale({
+                x: 0.94 + this.dragProgress() * 0.06,
+                y: 0.94 + this.dragProgress() * 0.06
+              })
+              .translate({ y: 12 - this.dragProgress() * 12 })
+              .shadow({ radius: 12, color: '#0F0F172A', offsetY: 4 })
           }
-          // Top active card
-          this.activeCard(this.items[this.currentIndex])
+
+          // Active interactive top card with tilt physics
+          Column() {
+            this.activeCard(this.items[this.currentIndex])
+          }
+          .width('100%')
+          .translate({ x: this.dragX, y: this.dragY * 0.35 })
+          .rotate({ z: 1, angle: this.dragX * 0.042 })
+          .gesture(
+            PanGesture({ direction: PanDirection.All })
+              .onActionUpdate((ev: GestureEvent) => {
+                this.dragX = ev.offsetX;
+                this.dragY = ev.offsetY;
+              })
+              .onActionEnd((ev: GestureEvent) => {
+                if (ev.offsetX > 95) {
+                  this.onContact(this.items[this.currentIndex]);
+                  this.snapBack();
+                } else if (ev.offsetX < -95) {
+                  this.flyOutAndAdvance(-1);
+                } else {
+                  this.snapBack();
+                }
+              })
+          )
         }
         .width('100%')
-        .height(460)
-        .gesture(
-          PanGesture({ direction: PanDirection.Horizontal })
-            .onActionEnd((ev: GestureEvent) => {
-              if (Math.abs(ev.offsetX) > 70) {
-                this.onNext();
-              }
-            })
-        )
+        .height(462)
 
-        Row({ space: 20 }) {
-          Button('换一张 →')
+        // Tactile floating action bar
+        Row({ space: 14 }) {
+          Button('换一位')
             .type(ButtonType.Capsule)
             .backgroundColor('#FFFFFF')
             .fontColor(AppColors.SUBTLE)
-            .border({ width: 1, color: '#CBD5E1' })
-            .height(44)
+            .fontWeight(FontWeight.Bold)
+            .fontSize(14)
+            .border({ width: 1, color: AppColors.BORDER })
+            .height(48)
             .layoutWeight(1)
+            .shadow({ radius: 10, color: '#0D0F172A', offsetY: 3 })
             .onClick(() => {
-              this.onNext();
+              this.flyOutAndAdvance(-1);
             })
 
-          Button('💬 联系 TA')
-            .type(ButtonType.Capsule)
-            .backgroundColor(AppColors.PRIMARY)
-            .fontColor('#FFFFFF')
-            .height(44)
-            .layoutWeight(1)
-            .onClick(() => {
-              this.onContact(this.items[this.currentIndex]);
-            })
+          Row() {
+            Text('立即联系 TA')
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+          }
+          .height(48)
+          .layoutWeight(2)
+          .borderRadius(24)
+          .justifyContent(FlexAlign.Center)
+          .linearGradient({
+            direction: GradientDirection.Right,
+            colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+          })
+          .shadow({ radius: 14, color: '#40FF4D6D', offsetY: 5 })
+          .onClick(() => {
+            this.onContact(this.items[this.currentIndex]);
+          })
         }
         .width('100%')
       }
@@ -96,47 +180,80 @@ export struct SwipeDeck {
       if (item.author.avatar.length > 0) {
         Image(item.author.avatar)
           .width('100%')
-          .height(430)
+          .height(436)
           .objectFit(ImageFit.Cover)
-          .borderRadius(20)
+          .borderRadius(24)
       } else {
         Column() {
-          Text(item.author.nickname.slice(0, 1))
-            .fontSize(64)
+          Text(item.author.nickname.length > 0 ? item.author.nickname.slice(0, 1) : '邀')
+            .fontSize(68)
             .fontWeight(FontWeight.Bold)
             .fontColor(AppColors.PRIMARY)
         }
         .width('100%')
-        .height(430)
-        .backgroundColor(AppColors.PRIMARY_SOFT)
-        .justifyContent(FlexAlign.Center)
-        .borderRadius(20)
-      }
-
-      // Dark bottom overlay gradient
-      Column()
-        .width('100%')
-        .height(220)
-        .borderRadius({ bottomLeft: 20, bottomRight: 20 })
+        .height(436)
         .linearGradient({
           direction: GradientDirection.Bottom,
-          colors: [['#00000000', 0.0], ['#CC0F172A', 1.0]]
+          colors: [['#FFE4E9', 0.0], ['#FECDD3', 1.0]]
+        })
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(24)
+      }
+
+      // Rich bottom gradient overlay
+      Column()
+        .width('100%')
+        .height(250)
+        .borderRadius({ bottomLeft: 24, bottomRight: 24 })
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [['#00090D16', 0.0], ['#99090D16', 0.48], ['#F2090D16', 1.0]]
         })
 
-      // Top scene pill
-      Text(FormatUtil.formatSceneLabel(item.scene))
-        .fontSize(12)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#FFFFFF')
-        .backgroundColor(AppColors.PRIMARY)
-        .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-        .borderRadius(12)
-        .position({ left: 16, top: 16 })
+      // Top-left frosted scene tag
+      Row({ space: 6 }) {
+        Circle({ width: 6, height: 6 }).fill('#FFFFFF')
+        Text(FormatUtil.formatSceneLabel(item.scene))
+          .fontSize(12)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FFFFFF')
+      }
+      .linearGradient({
+        direction: GradientDirection.Right,
+        colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+      })
+      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+      .borderRadius(14)
+      .position({ left: 16, top: 16 })
 
-      Column({ space: 6 }) {
+      // Directional drag stamp feedback
+      if (this.dragX > 30) {
+        Text('感兴趣 · 联系TA')
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#10B981')
+          .border({ width: 2, color: '#10B981', radius: 8 })
+          .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+          .opacity(Math.min(1, this.dragX / 95))
+          .rotate({ z: 1, angle: -12 })
+          .position({ left: 20, top: 64 })
+      } else if (this.dragX < -30) {
+        Text('换一张')
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FDA4AF')
+          .border({ width: 2, color: '#FDA4AF', radius: 8 })
+          .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+          .opacity(Math.min(1, Math.abs(this.dragX) / 95))
+          .rotate({ z: 1, angle: 12 })
+          .position({ right: 20, top: 64 })
+      }
+
+      // Route & Author metadata card
+      Column({ space: 8 }) {
         Row({ space: 8 }) {
           Text(item.author.nickname)
-            .fontSize(20)
+            .fontSize(22)
             .fontWeight(FontWeight.Bold)
             .fontColor('#FFFFFF')
           VipTierBadges({ vip: item.author.vip, svip: item.author.svip })
@@ -150,28 +267,50 @@ export struct SwipeDeck {
           this.onOpenUser(item.author.userId);
         })
 
-        Text(`📍 ${item.originCity} → ${item.destinationCity} · ${item.poiName}`)
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#F8FAFC')
+        // Frosted route pill
+        Row({ space: 8 }) {
+          Text(item.originCity)
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+          Text('→')
+            .fontSize(13)
+            .fontColor(AppColors.PRIMARY_LIGHT)
+          Text(item.destinationCity)
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+          Text(`· ${item.poiName}`)
+            .fontSize(12)
+            .fontColor('#E2E8F0')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+        }
+        .width('100%')
+        .backgroundColor('#33FFFFFF')
+        .padding({ left: 12, right: 12, top: 7, bottom: 7 })
+        .borderRadius(12)
 
-        Text(`📅 ${item.startsOn} 至 ${item.endsOn}`)
+        Text(`${item.startsOn} 至 ${item.endsOn}`)
           .fontSize(12)
-          .fontColor('#E2E8F0')
+          .fontColor('#FDA4AF')
+          .fontWeight(FontWeight.Medium)
 
         Text(item.plan)
-          .fontSize(13)
-          .fontColor('#FFFFFF')
+          .fontSize(14)
+          .lineHeight(20)
+          .fontColor('#F8FAFC')
           .maxLines(3)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
       .width('100%')
-      .padding(18)
+      .padding(20)
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
-    .height(430)
-    .borderRadius(20)
-    .shadow({ radius: 14, color: '#22000000', offsetY: 6 })
+    .height(436)
+    .borderRadius(24)
+    .shadow({ radius: 22, color: '#26090D16', offsetY: 8 })
   }
 }

@@ -1,31 +1,36 @@
 export class AppColors {
   static readonly PRIMARY: string = '#FF4D6D';
+  static readonly PRIMARY_LIGHT: string = '#FF758F';
   static readonly PRIMARY_DARK: string = '#E11D48';
-  static readonly PRIMARY_SOFT: string = '#FFF1F4';
-  static readonly INK: string = '#18181B';
-  static readonly SUBTLE: string = '#64748B';
-  static readonly MUTED: string = '#94A3B8';
-  static readonly BORDER: string = '#F1F5F9';
-  static readonly BG: string = '#F8FAFC';
+  static readonly PRIMARY_SOFT: string = '#FFF0F3';
+  static readonly INK: string = '#12141D';
+  static readonly SUBTLE: string = '#525866';
+  static readonly MUTED: string = '#8E95A6';
+  static readonly BORDER: string = '#ECEEF4';
+  static readonly BG: string = '#F6F7FB';
   static readonly CARD: string = '#FFFFFF';
-  static readonly VIP_BG: string = '#F5F3FF';
+  static readonly VIP_BG: string = '#F3EEFF';
   static readonly VIP_TEXT: string = '#6D28D9';
+  static readonly SVIP_DARK: string = '#1C1917';
+  static readonly SVIP_GOLD: string = '#F6D365';
   static readonly SVIP_BG: string = '#FEF3C7';
-  static readonly SVIP_TEXT: string = '#B45309';
+  static readonly SVIP_TEXT: string = '#92400E';
   static readonly ONLINE: string = '#10B981';
   static readonly DANGER: string = '#EF4444';
-  static readonly INFO: string = '#2563EB';
+  static readonly INFO: string = '#0EA5E9';
 }
 
 export class SceneOption {
   key: string = '';
   label: string = '';
-  emoji: string = '';
+  tag: string = '';
+  accent: string = '';
 
-  constructor(key: string, label: string, emoji: string) {
+  constructor(key: string, label: string, tag: string, accent: string) {
     this.key = key;
     this.label = label;
-    this.emoji = emoji;
+    this.tag = tag;
+    this.accent = accent;
   }
 }
 
@@ -36,10 +41,10 @@ export class AppConfig {
   static readonly WS_HEARTBEAT_MS: number = 25000;
 
   static readonly SCENES: Array<SceneOption> = [
-    new SceneOption('travel', '同城旅游', '✈️'),
-    new SceneOption('karaoke', '蹦迪K歌', '🎤'),
-    new SceneOption('tea', '下午茶', '☕'),
-    new SceneOption('movie', '看电影', '🎬'),
-    new SceneOption('game', '游戏开黑', '🎮')
+    new SceneOption('travel', '同城伴游', 'TRV', '#FF4D6D'),
+    new SceneOption('karaoke', '微醺K歌', 'KTV', '#8B5CF6'),
+    new SceneOption('tea', '精致下午茶', 'TEA', '#F59E0B'),
+    new SceneOption('movie', '私人影院', 'MOV', '#0EA5E9'),
+    new SceneOption('game', '电竞开黑', 'GAM', '#10B981')
   ];
 }

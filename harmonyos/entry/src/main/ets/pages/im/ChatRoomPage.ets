@@ -250,28 +250,39 @@ export struct ChatRoomPage {
       if (msg.fromUserId === this.peerUserId) {
         Row({ space: 8 }) {
           if (this.peerAvatar.length > 0) {
-            Image(this.peerAvatar).width(34).height(34).borderRadius(17).objectFit(ImageFit.Cover)
+            Image(this.peerAvatar).width(36).height(36).borderRadius(18).objectFit(ImageFit.Cover)
           }
           Text(msg.content)
             .fontSize(14)
+            .lineHeight(20)
             .fontColor(AppColors.INK)
             .backgroundColor('#FFFFFF')
-            .padding({ left: 12, right: 12, top: 9, bottom: 9 })
-            .borderRadius(12)
-            .constraintSize({ maxWidth: '72%' })
+            .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+            .borderRadius({ topLeft: 18, topRight: 18, bottomLeft: 4, bottomRight: 18 })
+            .shadow({ radius: 6, color: '#0A0F172A', offsetY: 2 })
+            .constraintSize({ maxWidth: '74%' })
           Blank()
-        }.width('100%')
+        }
+        .width('100%')
+        .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 8 })))
       } else {
         Row() {
           Blank()
           Text(msg.content)
             .fontSize(14)
+            .lineHeight(20)
             .fontColor('#FFFFFF')
-            .backgroundColor(AppColors.PRIMARY)
-            .padding({ left: 12, right: 12, top: 9, bottom: 9 })
-            .borderRadius(12)
-            .constraintSize({ maxWidth: '72%' })
-        }.width('100%')
+            .linearGradient({
+              direction: GradientDirection.Right,
+              colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+            })
+            .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+            .borderRadius({ topLeft: 18, topRight: 18, bottomLeft: 18, bottomRight: 4 })
+            .shadow({ radius: 8, color: '#26FF4D6D', offsetY: 3 })
+            .constraintSize({ maxWidth: '74%' })
+        }
+        .width('100%')
+        .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 8 })))
       }
     }
     .width('100%')
