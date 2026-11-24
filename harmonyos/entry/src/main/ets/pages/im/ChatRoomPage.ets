@@ -159,7 +159,7 @@ export struct ChatRoomPage {
       } else if (res.index === 2) {
         this.store.pathStack.pushPathByName(
           RouteNames.REPORT,
-          new ReportRouteParam(this.peerUserId, 'im', this.peerUserId)
+          new ReportRouteParam(this.peerUserId, 'message', this.peerUserId)
         );
       }
     } catch (_err) {

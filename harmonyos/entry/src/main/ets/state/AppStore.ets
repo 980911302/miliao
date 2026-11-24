@@ -13,11 +13,20 @@ import { WSClient } from '../core/network/WSClient';
 import { ApiService } from '../services/ApiService';
 
 export enum RootStage {
+  PRIVACY_GATE = 'privacy_gate',
   SPLASH = 'splash',
   LOGIN = 'login',
   ONBOARD_BASIC = 'onboard_basic',
   ONBOARD_CHARM = 'onboard_charm',
   MAIN = 'main'
+}
+
+export class LegalRouteParam {
+  docType: string = 'privacy_policy';
+
+  constructor(docType: string) {
+    this.docType = docType;
+  }
 }
 
 export class NavParamId {
@@ -135,6 +144,8 @@ export class AppStore {
   @Trace profileVersion: number = 0;
   @Trace momentVersion: number = 0;
   @Trace invitationVersion: number = 0;
+  @Trace permBannerTitle: string = '';
+  @Trace permBannerDesc: string = '';
 
   pathStack: NavPathStack = new NavPathStack();
 
@@ -157,7 +168,22 @@ export class AppStore {
     return this.me.vip || this.me.svip;
   }
 
+  showPermissionBanner(title: string, desc: string): void {
+    this.permBannerTitle = title;
+    this.permBannerDesc = desc;
+  }
+
+  hidePermissionBanner(): void {
+    this.permBannerTitle = '';
+    this.permBannerDesc = '';
+  }
+
   async initApp(): Promise<void> {
+    // Huawei AGC Compliance P0: strictly zero network / SDK initialization prior to explicit privacy consent.
+    if (!StorageService.isTermsAgreed()) {
+      this.stage = RootStage.PRIVACY_GATE;
+      return;
+    }
     await this.loadBootstrap();
     const token = StorageService.getToken();
     if (token.length === 0) {
@@ -165,6 +191,23 @@ export class AppStore {
       return;
     }
     await this.enterAuthenticatedState(StorageService.getOnboardingStep());
+  }
+
+  async acceptPrivacyAndContinue(): Promise<void> {
+    StorageService.setTermsAgreed(true);
+    this.stage = RootStage.SPLASH;
+    await this.initApp();
+  }
+
+  revokePrivacyConsent(): void {
+    WSClient.shared().disconnect();
+    StorageService.clearAuth();
+    StorageService.setTermsAgreed(false);
+    this.me = undefined;
+    this.unreadTotal = 0;
+    this.likeUnread = 0;
+    this.pathStack.clear();
+    this.stage = RootStage.PRIVACY_GATE;
   }
 
   async loadBootstrap(): Promise<void> {
@@ -229,7 +272,7 @@ export class AppStore {
     }
     WSClient.shared().connect();
     PushHelper.syncDeviceAndPushToken();
-    LocationHelper.reportCurrentLocation().then((loc) => {
+    LocationHelper.reportCurrentLocation(true).then((loc) => {
       if (loc && loc.city.length > 0) {
         this.currentCity = loc.city;
         if (loc.ipRegion.length > 0) {

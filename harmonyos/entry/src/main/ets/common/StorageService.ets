@@ -10,6 +10,7 @@ const KEY_USER_ID: string = 'auth_user_id';
 const KEY_ONBOARD_STEP: string = 'auth_onboard_step';
 const KEY_DEVICE_ID: string = 'device_id';
 const KEY_TERMS_AGREED: string = 'terms_agreed';
+const KEY_LOC_PROMPTED: string = 'location_prompted';
 const KEY_BASE_URL: string = 'api_base_url';
 const KEY_FILTER_SEX: string = 'filter_sex';
 const KEY_FILTER_CITY: string = 'filter_city';
@@ -123,6 +124,24 @@ export class StorageService {
 
   static setTermsAgreed(agreed: boolean): void {
     StorageService.putString(KEY_TERMS_AGREED, agreed ? 'true' : 'false');
+  }
+
+  static isLocationPrompted(): boolean {
+    return StorageService.getString(KEY_LOC_PROMPTED, 'false') === 'true';
+  }
+
+  static setLocationPrompted(prompted: boolean): void {
+    StorageService.putString(KEY_LOC_PROMPTED, prompted ? 'true' : 'false');
+  }
+
+  static terminateApp(): void {
+    if (StorageService.appContext) {
+      try {
+        StorageService.appContext.terminateSelf();
+      } catch (_err) {
+        // Ignore terminate error in test host.
+      }
+    }
   }
 
   static getBaseUrl(): string {

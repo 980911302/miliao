@@ -2,7 +2,7 @@ import { AppConfig, AppColors } from '../../common/AppConfig';
 import { StorageService } from '../../common/StorageService';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
-import { AppStore } from '../../state/AppStore';
+import { AppStore, LegalRouteParam } from '../../state/AppStore';
 
 @ComponentV2
 export struct LoginPage {
@@ -13,7 +13,6 @@ export struct LoginPage {
   @Local loading: boolean = false;
   @Local showConfigSheet: boolean = false;
   @Local serverUrlInput: string = StorageService.getBaseUrl();
-  @Local showFirstAgreement: boolean = !StorageService.isTermsAgreed();
 
   aboutToAppear(): void {
     if (this.store.sessionNotice.length > 0) {
@@ -51,11 +50,8 @@ export struct LoginPage {
     }
   }
 
-  private showPolicyDialog(title: string, url: string): void {
-    const content = url.length > 0
-      ? `请查阅平台《${title}》：\n${url}\n\n我们严格保护您的隐私、位置信息与账号安全，禁止传播违规内容。`
-      : `觅聊平台《${title}》：\n1. 严格保护用户手机号、定位轨迹与聊天隐私。\n2. 严禁发布低俗、诈骗或违法违规信息。\n3. 注销账号后将清除会话与个人可见信息。`;
-    UiUtils.alert(this.getUIContext(), title, content);
+  private openLegalDoc(docType: string): void {
+    this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam(docType));
   }
 
   build() {
@@ -68,20 +64,22 @@ export struct LoginPage {
               .fontWeight(FontWeight.Bold)
               .fontColor(AppColors.INK)
             Blank()
-            Text('服务地址')
-              .fontSize(12)
-              .fontColor(AppColors.SUBTLE)
-              .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-              .backgroundColor('#FFFFFF')
-              .borderRadius(14)
-              .onClick(() => {
-                this.serverUrlInput = StorageService.getBaseUrl();
-                this.showConfigSheet = true;
-              })
+            if (AppConfig.IS_DEBUG) {
+              Text('服务地址')
+                .fontSize(12)
+                .fontColor(AppColors.SUBTLE)
+                .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+                .backgroundColor('#FFFFFF')
+                .borderRadius(14)
+                .onClick(() => {
+                  this.serverUrlInput = StorageService.getBaseUrl();
+                  this.showConfigSheet = true;
+                })
+            }
           }
           .width('100%')
 
-          Text('同城真实社交 · 线下生活旅游邀约')
+          Text('同城真实社交 · 线下生活旅游邀约（仅限年满 18 周岁成年人使用）')
             .fontSize(14)
             .fontColor(AppColors.SUBTLE)
             .width('100%')
@@ -129,7 +127,7 @@ export struct LoginPage {
                 .fontSize(12)
                 .fontColor(AppColors.PRIMARY)
                 .onClick(() => {
-                  this.showPolicyDialog('用户许可协议', this.store.bootstrap.userAgreementUrl);
+                  this.openLegalDoc('user_agreement');
                 })
               Text('与')
                 .fontSize(12)
@@ -138,7 +136,7 @@ export struct LoginPage {
                 .fontSize(12)
                 .fontColor(AppColors.PRIMARY)
                 .onClick(() => {
-                  this.showPolicyDialog('隐私协议', this.store.bootstrap.privacyPolicyUrl);
+                  this.openLegalDoc('privacy_policy');
                 })
             }
             .layoutWeight(1)
@@ -182,78 +180,16 @@ export struct LoginPage {
 
         Blank()
 
-        if (this.store.bootstrap.icp.length > 0) {
-          Text(`ICP备案：${this.store.bootstrap.icp}`)
-            .fontSize(11)
-            .fontColor(AppColors.MUTED)
-            .padding({ bottom: 16 })
-        }
+        Text(this.store.bootstrap.icp.length > 0 ? `ICP备案：${this.store.bootstrap.icp}` : '觅聊同城实名社交 · 未满18周岁严禁注册')
+          .fontSize(11)
+          .fontColor(AppColors.MUTED)
+          .padding({ bottom: 16 })
       }
       .width('100%')
       .height('100%')
       .padding({ left: 24, right: 24 })
       .backgroundColor(AppColors.BG)
       .bindSheet($$this.showConfigSheet, this.serverConfigSheet(), { height: 280 })
-
-      if (this.showFirstAgreement) {
-        Column() {
-          Column({ space: 14 }) {
-            Text('服务协议与隐私保护指引')
-              .fontSize(18)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(AppColors.INK)
-            Text('欢迎使用觅聊！在注册或登录前，请您认真阅读《用户许可协议》和《隐私协议》。我们仅在您授权后获取定位、相机及相册权限，用于同城推荐、真人认证及社交内容发布。')
-              .fontSize(14)
-              .lineHeight(21)
-              .fontColor(AppColors.SUBTLE)
-            Row({ space: 12 }) {
-              Text('查看用户协议')
-                .fontSize(13)
-                .fontColor(AppColors.PRIMARY)
-                .onClick(() => {
-                  this.showPolicyDialog('用户许可协议', this.store.bootstrap.userAgreementUrl);
-                })
-              Text('查看隐私协议')
-                .fontSize(13)
-                .fontColor(AppColors.PRIMARY)
-                .onClick(() => {
-                  this.showPolicyDialog('隐私协议', this.store.bootstrap.privacyPolicyUrl);
-                })
-            }
-            Row({ space: 12 }) {
-              Button('暂不同意')
-                .type(ButtonType.Capsule)
-                .backgroundColor('#F1F5F9')
-                .fontColor(AppColors.SUBTLE)
-                .layoutWeight(1)
-                .onClick(() => {
-                  this.showFirstAgreement = false;
-                  this.agreed = false;
-                  StorageService.setTermsAgreed(false);
-                })
-              Button('同意并继续')
-                .type(ButtonType.Capsule)
-                .backgroundColor(AppColors.PRIMARY)
-                .fontColor('#FFFFFF')
-                .layoutWeight(1)
-                .onClick(() => {
-                  this.showFirstAgreement = false;
-                  this.agreed = true;
-                  StorageService.setTermsAgreed(true);
-                })
-            }
-            .width('100%')
-          }
-          .width('86%')
-          .padding(22)
-          .backgroundColor('#FFFFFF')
-          .borderRadius(18)
-        }
-        .width('100%')
-        .height('100%')
-        .backgroundColor('#88000000')
-        .justifyContent(FlexAlign.Center)
-      }
     }
     .width('100%')
     .height('100%')

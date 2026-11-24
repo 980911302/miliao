@@ -13,6 +13,7 @@ import {
   PayRestoreRes
 } from '../../api/Models';
 import { StorageService } from '../../common/StorageService';
+import { AppStore } from '../../state/AppStore';
 import { ApiError, HttpClient } from '../network/HttpClient';
 import { MediaUploader } from '../network/MediaUploader';
 import { PickerHelper } from './MediaAndClipboardHelper';
@@ -30,38 +31,52 @@ export class LivenessHelper {
     if (ctx) {
       try {
         const atManager = abilityAccessCtrl.createAtManager();
-        const perms: Array<Permissions> = ['ohos.permission.CAMERA'];
-        await atManager.requestPermissionsFromUser(ctx, perms);
+        const tokenId = ctx.applicationInfo.accessTokenId;
+        const camStatus = atManager.checkAccessTokenSync(tokenId, 'ohos.permission.CAMERA');
+        if (camStatus !== abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED) {
+          AppStore.shared().showPermissionBanner(
+            '相机权限使用说明',
+            '觅聊正在申请相机权限，用于完成真人活体检测或拍摄个人认证照片，原始视频流不做后台留存。'
+          );
+          try {
+            const perms: Array<Permissions> = ['ohos.permission.CAMERA'];
+            await atManager.requestPermissionsFromUser(ctx, perms);
+          } finally {
+            AppStore.shared().hidePermissionBanner();
+          }
+        }
       } catch (_err) {
-        // Proceed with interactiveLiveness or fallback picker.
+        AppStore.shared().hidePermissionBanner();
       }
     }
 
-    try {
-      const cfg: interactiveLiveness.InteractiveLivenessConfig = {
-        isSilentMode: interactiveLiveness.DetectionMode.INTERACTIVE_MODE,
-        actionsNum: 3,
-        routeMode: interactiveLiveness.RouteRedirectionMode.BACK_MODE
-      };
-      const launched = await interactiveLiveness.startLivenessDetection(cfg);
-      if (launched) {
-        const result = await interactiveLiveness.getInteractiveLivenessResult();
-        if (result.mPixelMap) {
-          const packer = image.createImagePacker();
-          try {
-            const buf = await packer.packToData(result.mPixelMap, { format: 'image/jpeg', quality: 88 });
-            return await MediaUploader.uploadBuffer(buf, 'liveness', 'image/jpeg');
-          } finally {
+    if (canIUse('SystemCapability.AI.Component.LivenessDetect')) {
+      try {
+        const cfg: interactiveLiveness.InteractiveLivenessConfig = {
+          isSilentMode: interactiveLiveness.DetectionMode.INTERACTIVE_MODE,
+          actionsNum: 3,
+          routeMode: interactiveLiveness.RouteRedirectionMode.BACK_MODE
+        };
+        const launched = await interactiveLiveness.startLivenessDetection(cfg);
+        if (launched) {
+          const result = await interactiveLiveness.getInteractiveLivenessResult();
+          if (result.mPixelMap) {
+            const packer = image.createImagePacker();
             try {
-              packer.release();
-            } catch (_err) {
-              // Ignore packer cleanup failure.
+              const buf = await packer.packToData(result.mPixelMap, { format: 'image/jpeg', quality: 88 });
+              return await MediaUploader.uploadBuffer(buf, 'liveness', 'image/jpeg');
+            } finally {
+              try {
+                packer.release();
+              } catch (_err) {
+                // Ignore packer cleanup failure.
+              }
             }
           }
         }
+      } catch (_err) {
+        // Fallback to selecting a live selfie image on devices/simulators without liveness capability.
       }
-    } catch (_err) {
-      // Fallback to selecting a live selfie image on devices/simulators without liveness capability.
     }
 
     const picked = await PickerHelper.pickImages(1);

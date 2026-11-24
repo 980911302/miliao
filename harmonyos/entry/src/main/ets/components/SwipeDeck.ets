@@ -11,6 +11,7 @@ export struct SwipeDeck {
   @Event onNext: () => void = () => {};
   @Event onContact: (item: SharedInvitation) => void = () => {};
   @Event onOpenUser: (userId: number) => void = () => {};
+  @Event onReport: (invitationId: number, authorUserId: number) => void = () => {};
 
   @Local dragX: number = 0;
   @Local dragY: number = 0;
@@ -221,6 +222,19 @@ export struct SwipeDeck {
       .padding({ left: 12, right: 12, top: 6, bottom: 6 })
       .borderRadius(14)
       .position({ left: 16, top: 16 })
+
+      // Top-right UGC Report / Block Action Pill (Huawei AGC 2-tap UGC Moderation Requirement)
+      Text('举报 / 屏蔽')
+        .fontSize(11)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#FFFFFF')
+        .backgroundColor('#730F172A')
+        .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+        .borderRadius(14)
+        .position({ right: 16, top: 16 })
+        .onClick(() => {
+          this.onReport(item.id, item.author.userId);
+        })
 
       // Directional drag stamp feedback
       if (this.dragX > 30) {

@@ -1,9 +1,9 @@
 import { AppColors } from '../../common/AppConfig';
 import { StorageService } from '../../common/StorageService';
 import { TopNavBar } from '../../components/CommonWidgets';
-import { UiUtils } from '../../components/UiUtils';
+import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
-import { AppStore } from '../../state/AppStore';
+import { AppStore, LegalRouteParam } from '../../state/AppStore';
 
 @ComponentV2
 export struct RegisterPage {
@@ -24,6 +24,10 @@ export struct RegisterPage {
   }
 
   private async sendSms(): Promise<void> {
+    if (!this.agreed) {
+      UiUtils.toast(this.getUIContext(), '请先阅读并勾选《用户许可协议》与《隐私协议》');
+      return;
+    }
     if (this.phone.trim().length < 11) {
       UiUtils.toast(this.getUIContext(), '请输入正确的 11 位手机号');
       return;
@@ -87,7 +91,7 @@ export struct RegisterPage {
         })
 
         Column({ space: 14 }) {
-          Text('注册觅聊账号，开启同城真实相遇')
+          Text('注册觅聊账号，开启同城真实相遇（仅限年满 18 周岁成年人注册）')
             .fontSize(14)
             .fontColor(AppColors.SUBTLE)
             .width('100%')
@@ -147,10 +151,27 @@ export struct RegisterPage {
               .onChange((v: boolean) => {
                 this.agreed = v;
               })
-            Text('我已阅读并同意《用户许可协议》与《隐私协议》')
-              .fontSize(12)
-              .fontColor(AppColors.SUBTLE)
-              .layoutWeight(1)
+            Row() {
+              Text('我已阅读并同意')
+                .fontSize(12)
+                .fontColor(AppColors.SUBTLE)
+              Text('《用户许可协议》')
+                .fontSize(12)
+                .fontColor(AppColors.PRIMARY)
+                .onClick(() => {
+                  this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('user_agreement'));
+                })
+              Text('与')
+                .fontSize(12)
+                .fontColor(AppColors.SUBTLE)
+              Text('《隐私协议》')
+                .fontSize(12)
+                .fontColor(AppColors.PRIMARY)
+                .onClick(() => {
+                  this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('privacy_policy'));
+                })
+            }
+            .layoutWeight(1)
           }
           .width('100%')
 

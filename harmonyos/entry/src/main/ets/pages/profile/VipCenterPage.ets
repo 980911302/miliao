@@ -2,10 +2,10 @@ import { SharedOrder, SharedProduct, SharedTierConfig } from '../../api/Models';
 import { AppColors } from '../../common/AppConfig';
 import { FormatUtil } from '../../common/FormatUtil';
 import { AppIcon, TopNavBar } from '../../components/CommonWidgets';
-import { UiUtils } from '../../components/UiUtils';
+import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { PayKitHelper } from '../../core/native/LivenessAndPayHelper';
 import { ApiService } from '../../services/ApiService';
-import { AppStore } from '../../state/AppStore';
+import { AppStore, LegalRouteParam } from '../../state/AppStore';
 
 @ComponentV2
 export struct VipCenterPage {
@@ -14,6 +14,7 @@ export struct VipCenterPage {
   @Local tiers: Array<SharedTierConfig> = [];
   @Local orders: Array<SharedOrder> = [];
   @Local selectedProductId: number = 0;
+  @Local vipTermsAgreed: boolean = false;
   @Local paying: boolean = false;
   @Local showOrdersSheet: boolean = false;
 
@@ -73,6 +74,10 @@ export struct VipCenterPage {
   }
 
   private async startPay(): Promise<void> {
+    if (!this.vipTermsAgreed) {
+      UiUtils.toast(this.getUIContext(), '请先阅读并勾选同意《觅聊 VIP / SVIP 会员服务协议》');
+      return;
+    }
     const prod = this.selectedProduct();
     if (!prod) {
       UiUtils.toast(this.getUIContext(), '请选择会员套餐');
@@ -235,6 +240,31 @@ export struct VipCenterPage {
             }
             .width('100%')
             .padding({ top: 4 })
+
+            Row({ space: 8 }) {
+              Checkbox({ name: 'vip_terms' })
+                .select(this.vipTermsAgreed)
+                .selectedColor(AppColors.PRIMARY)
+                .onChange((v: boolean) => {
+                  this.vipTermsAgreed = v;
+                })
+              Row() {
+                Text('我已阅读并同意')
+                  .fontSize(12)
+                  .fontColor(AppColors.SUBTLE)
+                Text('《VIP / SVIP 会员服务协议》')
+                  .fontSize(12)
+                  .fontColor(AppColors.PRIMARY)
+                  .onClick(() => {
+                    this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('vip_agreement'));
+                  })
+                Text('（单次购买·非自动续费）')
+                  .fontSize(11)
+                  .fontColor(AppColors.MUTED)
+              }
+              .layoutWeight(1)
+            }
+            .width('100%')
 
             Button(this.paying ? '支付处理中...' : '立即确认支付')
               .type(ButtonType.Capsule)

@@ -19,8 +19,35 @@ export struct OnboardBasicPage {
   @Local city: string = '上海市';
   @Local cities: Array<LocationCity> = [];
   @Local showCitySheet: boolean = false;
+  @Local showBirthdaySheet: boolean = false;
   @Local uploading: boolean = false;
   @Local submitting: boolean = false;
+
+  private maxAdultDate(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear() - 18, now.getMonth(), now.getDate());
+  }
+
+  private isAdultBirthday(dateStr: string): boolean {
+    const parts = dateStr.trim().split('-');
+    if (parts.length !== 3) {
+      return false;
+    }
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d) || y < 1930) {
+      return false;
+    }
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    const curMonth = now.getMonth() + 1;
+    const curDay = now.getDate();
+    if (curMonth < m || (curMonth === m && curDay < d)) {
+      age--;
+    }
+    return age >= 18;
+  }
 
   aboutToAppear(): void {
     CityCache.load().then((list) => {
@@ -54,6 +81,10 @@ export struct OnboardBasicPage {
     const nick = this.nickname.trim();
     if (nick.length === 0 || nick.length > 6) {
       UiUtils.toast(this.getUIContext(), '昵称需为 1-6 字');
+      return;
+    }
+    if (!this.isAdultBirthday(this.birthday)) {
+      UiUtils.toast(this.getUIContext(), '未满 18 周岁不可注册使用觅聊');
       return;
     }
     this.submitting = true;
@@ -169,18 +200,27 @@ export struct OnboardBasicPage {
           }
           .width('100%')
 
-          Text('生日（YYYY-MM-DD）')
+          Text('出生日期（须年满 18 周岁）')
             .fontSize(13)
             .fontColor(AppColors.SUBTLE)
             .width('100%')
-          TextInput({ placeholder: '例如 1998-06-15', text: this.birthday })
-            .height(48)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .padding({ left: 14, right: 14 })
-            .onChange((val: string) => {
-              this.birthday = val;
-            })
+          Row() {
+            Text(this.birthday)
+              .fontSize(15)
+              .fontColor(AppColors.INK)
+            Blank()
+            Text('选择日期 ›')
+              .fontSize(13)
+              .fontColor(AppColors.PRIMARY)
+          }
+          .width('100%')
+          .height(48)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(12)
+          .padding({ left: 14, right: 14 })
+          .onClick(() => {
+            this.showBirthdaySheet = true;
+          })
 
           Text('常驻城市')
             .fontSize(13)
@@ -225,6 +265,43 @@ export struct OnboardBasicPage {
     .height('100%')
     .backgroundColor(AppColors.BG)
     .bindSheet($$this.showCitySheet, this.citySheetBuilder(), { height: 420 })
+    .bindSheet($$this.showBirthdaySheet, this.birthdaySheetBuilder(), { height: 340 })
+  }
+
+  @Builder
+  birthdaySheetBuilder() {
+    Column({ space: 12 }) {
+      Text('选择出生日期（仅限年满 18 周岁）')
+        .fontSize(16)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(AppColors.INK)
+        .padding({ top: 12 })
+
+      DatePicker({
+        start: new Date('1955-01-01'),
+        end: this.maxAdultDate(),
+        selected: new Date(this.birthday)
+      })
+        .onDateChange((val: Date) => {
+          const y = val.getFullYear();
+          const m = (val.getMonth() + 1).toString().padStart(2, '0');
+          const d = val.getDate().toString().padStart(2, '0');
+          this.birthday = `${y}-${m}-${d}`;
+        })
+        .layoutWeight(1)
+
+      Button('确认日期')
+        .type(ButtonType.Capsule)
+        .backgroundColor(AppColors.PRIMARY)
+        .fontColor('#FFFFFF')
+        .width('100%')
+        .height(44)
+        .onClick(() => {
+          this.showBirthdaySheet = false;
+        })
+    }
+    .width('100%')
+    .padding(16)
   }
 
   @Builder

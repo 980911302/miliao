@@ -4,12 +4,14 @@ import { WSClient, WSListeners } from '../core/network/WSClient';
 import {
   AppStore,
   ChatRouteParam,
+  LegalRouteParam,
   NavParamId,
   ReportRouteParam,
   RootStage,
   SocialListParam,
   VideoPlayParam
 } from '../state/AppStore';
+import { StorageService } from '../common/StorageService';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
@@ -31,6 +33,7 @@ import { MyPhotosPage } from './profile/MyPhotosPage';
 import { MyVideosPage } from './profile/MyVideosPage';
 import { ReportPage } from './profile/ReportPage';
 import { SettingsPage } from './profile/SettingsPage';
+import { LegalDocPage } from './profile/LegalDocPage';
 import { SocialListPage } from './profile/SocialListPage';
 import { VerifyCenterPage } from './profile/VerifyCenterPage';
 import { VipCenterPage } from './profile/VipCenterPage';
@@ -60,33 +63,137 @@ struct Index {
   }
 
   build() {
-    Navigation(this.store.pathStack) {
-      Column() {
-        if (this.store.stage === RootStage.SPLASH) {
-          Column({ space: 12 }) {
-            Text('觅聊').fontSize(36).fontWeight(FontWeight.Bold).fontColor(AppColors.PRIMARY)
-            LoadingProgress().width(30).height(30).color(AppColors.PRIMARY)
+    Stack({ alignContent: Alignment.Top }) {
+      Navigation(this.store.pathStack) {
+        Column() {
+          if (this.store.stage === RootStage.PRIVACY_GATE) {
+            this.privacyGateView()
+          } else if (this.store.stage === RootStage.SPLASH) {
+            Column({ space: 12 }) {
+              Text('觅聊').fontSize(36).fontWeight(FontWeight.Bold).fontColor(AppColors.PRIMARY)
+              LoadingProgress().width(30).height(30).color(AppColors.PRIMARY)
+            }
+            .width('100%')
+            .height('100%')
+            .justifyContent(FlexAlign.Center)
+            .backgroundColor('#FFFFFF')
+          } else if (this.store.stage === RootStage.LOGIN) {
+            LoginPage()
+          } else if (this.store.stage === RootStage.ONBOARD_BASIC) {
+            OnboardBasicPage()
+          } else if (this.store.stage === RootStage.ONBOARD_CHARM) {
+            OnboardCharmPage()
+          } else {
+            MainTabPage()
           }
-          .width('100%')
-          .height('100%')
-          .justifyContent(FlexAlign.Center)
-          .backgroundColor('#FFFFFF')
-        } else if (this.store.stage === RootStage.LOGIN) {
-          LoginPage()
-        } else if (this.store.stage === RootStage.ONBOARD_BASIC) {
-          OnboardBasicPage()
-        } else if (this.store.stage === RootStage.ONBOARD_CHARM) {
-          OnboardCharmPage()
-        } else {
-          MainTabPage()
         }
+        .width('100%')
+        .height('100%')
       }
-      .width('100%')
-      .height('100%')
+      .hideTitleBar(true)
+      .mode(NavigationMode.Stack)
+      .navDestination(this.destinationRouter)
+
+      // Synchronous Permission Usage Purpose Overlay (Huawei AGC Mandatory Compliance)
+      if (this.store.permBannerTitle.length > 0) {
+        Column({ space: 4 }) {
+          Text(this.store.permBannerTitle)
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+            .width('100%')
+          Text(this.store.permBannerDesc)
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor('#E2E8F0')
+            .width('100%')
+        }
+        .width('92%')
+        .padding(14)
+        .margin({ top: 16 })
+        .backgroundColor('#E60F172A')
+        .borderRadius(14)
+        .shadow({ radius: 16, color: '#33000000', offsetY: 6 })
+      }
     }
-    .hideTitleBar(true)
-    .mode(NavigationMode.Stack)
-    .navDestination(this.destinationRouter)
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  privacyGateView() {
+    Column() {
+      Column({ space: 14 }) {
+        Text('欢迎使用觅聊 · 隐私保护指引')
+          .fontSize(19)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(AppColors.INK)
+
+        Text('本应用严格仅面向年满 18 周岁成年人提供同城交友与线下生活邀约服务。在您点击“同意并继续”前，我们不会发起任何网络请求，也不会收集设备、定位或相册信息。')
+          .fontSize(13)
+          .lineHeight(20)
+          .fontColor(AppColors.SUBTLE)
+
+        Text('请您在开始使用前仔细阅读并充分理解完整协议条款：')
+          .fontSize(12)
+          .fontColor(AppColors.MUTED)
+          .width('100%')
+
+        Row({ space: 10 }) {
+          Text('《用户许可及服务协议》')
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(AppColors.PRIMARY)
+            .onClick(() => {
+              this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('user_agreement'));
+            })
+          Text('《隐私保护政策》')
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(AppColors.PRIMARY)
+            .onClick(() => {
+              this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('privacy_policy'));
+            })
+        }
+        .width('100%')
+
+        Row({ space: 12 }) {
+          Button('不同意并退出')
+            .type(ButtonType.Capsule)
+            .height(44)
+            .backgroundColor('#F1F5F9')
+            .fontColor(AppColors.SUBTLE)
+            .fontSize(13)
+            .layoutWeight(1)
+            .onClick(() => {
+              StorageService.terminateApp();
+            })
+
+          Button('同意并继续')
+            .type(ButtonType.Capsule)
+            .height(44)
+            .backgroundColor(AppColors.PRIMARY)
+            .fontColor('#FFFFFF')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .layoutWeight(1.2)
+            .onClick(() => {
+              this.store.acceptPrivacyAndContinue();
+            })
+        }
+        .width('100%')
+        .padding({ top: 6 })
+      }
+      .width('88%')
+      .padding(22)
+      .backgroundColor('#FFFFFF')
+      .borderRadius(22)
+      .shadow({ radius: 24, color: '#1F0F172A', offsetY: 8 })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(AppColors.BG)
+    .justifyContent(FlexAlign.Center)
   }
 
   @Builder
@@ -147,6 +254,8 @@ struct Index {
       VipCenterPage()
     } else if (name === RouteNames.SETTINGS) {
       SettingsPage()
+    } else if (name === RouteNames.LEGAL_DOC) {
+      LegalDocPage({ docType: (param as LegalRouteParam).docType })
     }
   }
 }

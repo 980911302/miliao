@@ -35,7 +35,8 @@ export class SceneOption {
 }
 
 export class AppConfig {
-  static readonly DEFAULT_BASE_URL: string = 'http://127.0.0.1:8000';
+  static readonly IS_DEBUG: boolean = false;
+  static readonly DEFAULT_BASE_URL: string = 'http://124.220.167.121';
   static readonly CLIENT_VERSION: string = '1.0.0';
   static readonly REQUEST_TIMEOUT_MS: number = 15000;
   static readonly WS_HEARTBEAT_MS: number = 25000;

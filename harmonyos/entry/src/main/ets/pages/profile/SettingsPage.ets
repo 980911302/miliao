@@ -1,9 +1,9 @@
 import { AppConfig, AppColors } from '../../common/AppConfig';
 import { StorageService } from '../../common/StorageService';
 import { TopNavBar } from '../../components/CommonWidgets';
-import { UiUtils } from '../../components/UiUtils';
+import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
-import { AppStore } from '../../state/AppStore';
+import { AppStore, LegalRouteParam } from '../../state/AppStore';
 
 @ComponentV2
 export struct SettingsPage {
@@ -149,31 +149,54 @@ export struct SettingsPage {
               this.actionRow('一键解绑微信号', '解除微信号关联', () => {
                 this.unbindWechat();
               })
-              this.actionRow('开发调试服务地址', StorageService.getBaseUrl(), () => {
-                this.baseUrlInput = StorageService.getBaseUrl();
-                this.showServerSheet = true;
-              })
+              if (AppConfig.IS_DEBUG) {
+                this.actionRow('开发调试服务地址', StorageService.getBaseUrl(), () => {
+                  this.baseUrlInput = StorageService.getBaseUrl();
+                  this.showServerSheet = true;
+                })
+              }
             }
             .width('100%')
             .backgroundColor('#FFFFFF')
             .borderRadius(14)
 
-            // Compliance & Version
+            // Compliance, Dual Checklists & Version
             Column() {
-              this.actionRow('用户许可协议', '点击查看说明', () => {
-                UiUtils.alert(this.getUIContext(), '用户许可协议', this.store.bootstrap.userAgreementUrl.length > 0 ? this.store.bootstrap.userAgreementUrl : '觅聊平台用户许可协议');
+              this.actionRow('用户许可及服务协议', '完整条款', () => {
+                this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('user_agreement'));
               })
-              this.actionRow('隐私保护政策', '点击查看说明', () => {
-                UiUtils.alert(this.getUIContext(), '隐私政策', this.store.bootstrap.privacyPolicyUrl.length > 0 ? this.store.bootstrap.privacyPolicyUrl : '觅聊平台隐私保护政策');
+              this.actionRow('隐私保护政策', '完整条款', () => {
+                this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('privacy_policy'));
+              })
+              this.actionRow('VIP / SVIP 会员服务协议', '计费与权益说明', () => {
+                this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('vip_agreement'));
+              })
+              this.actionRow('已收集个人信息清单', '字段与用途公示', () => {
+                this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('info_checklist'));
+              })
+              this.actionRow('第三方共享信息清单', 'SDK 目录公示', () => {
+                this.store.pathStack.pushPathByName(RouteNames.LEGAL_DOC, new LegalRouteParam('sdk_checklist'));
+              })
+              this.actionRow('撤回隐私政策授权', '撤回同意并退出', async () => {
+                const ok = await UiUtils.confirm(
+                  this.getUIContext(),
+                  '撤回隐私政策授权',
+                  '撤回授权后将立即退出当前登录并返回初始隐私指引页，下次使用需重新阅读同意，确定继续？',
+                  '确认撤回'
+                );
+                if (ok) {
+                  this.store.revokePrivacyConsent();
+                }
               })
               this.actionRow(
-                '关于觅聊与版本检测',
+                '关于觅聊与备案信息',
                 this.store.hasVersionUpdate() ? `发现新版本 v${this.store.bootstrap.latestVersion}` : `当前版本 v${AppConfig.CLIENT_VERSION}`,
                 () => {
+                  const icpText = this.store.bootstrap.icp.length > 0 ? this.store.bootstrap.icp : '请以后台 sys.icp 配置及应用市场公示为准';
                   UiUtils.alert(
                     this.getUIContext(),
-                    '版本与备案信息',
-                    `当前版本：v${AppConfig.CLIENT_VERSION}\n最新版本：v${this.store.bootstrap.latestVersion}\nICP 备案：${this.store.bootstrap.icp}`
+                    '关于觅聊与备案信息',
+                    `应用名称：觅聊（HarmonyOS 原生版）\n当前版本：v${AppConfig.CLIENT_VERSION}\n最新版本：v${this.store.bootstrap.latestVersion}\nICP 备案号：${icpText}\n适龄提示：仅限年满 18 周岁成年人使用`
                   );
                 }
               )
@@ -211,7 +234,7 @@ export struct SettingsPage {
       .height('100%')
       .backgroundColor(AppColors.BG)
       .bindSheet($$this.showPasswordSheet, this.passwordSheet(), { height: 280 })
-      .bindSheet($$this.showDeactivateSheet, this.deactivateSheet(), { height: 260 })
+      .bindSheet($$this.showDeactivateSheet, this.deactivateSheet(), { height: 320 })
       .bindSheet($$this.showServerSheet, this.serverSheet(), { height: 240 })
     }
     .hideTitleBar(true)
@@ -279,9 +302,10 @@ export struct SettingsPage {
   @Builder
   deactivateSheet() {
     Column({ space: 12 }) {
-      Text('确认注销账号').fontSize(16).fontWeight(FontWeight.Bold).fontColor(AppColors.DANGER)
-      Text('注销后将立即踢出登录态并清除可见信息。请输入您的当前昵称以确认操作：')
-        .fontSize(13)
+      Text('确认永久注销账号').fontSize(16).fontWeight(FontWeight.Bold).fontColor(AppColors.DANGER)
+      Text('重要风险提示：注销一旦生效不可恢复，您的个人资料、相册与认证视频、全部聊天会话记录，以及账号内尚未到期的 VIP / SVIP 会员天数与当日剩余配额将立即永久清除且不予退还。请输入当前昵称确认：')
+        .fontSize(12)
+        .lineHeight(18)
         .fontColor(AppColors.SUBTLE)
       TextInput({ placeholder: '输入当前昵称确认', text: this.confirmNickname })
         .height(44)

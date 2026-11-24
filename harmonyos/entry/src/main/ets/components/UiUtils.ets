@@ -28,6 +28,7 @@ export class RouteNames {
   static readonly REPORT: string = 'ReportPage';
   static readonly VIP_CENTER: string = 'VipCenterPage';
   static readonly SETTINGS: string = 'SettingsPage';
+  static readonly LEGAL_DOC: string = 'LegalDocPage';
 }
 
 export class UiUtils {

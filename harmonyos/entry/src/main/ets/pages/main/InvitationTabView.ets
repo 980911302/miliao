@@ -4,7 +4,7 @@ import { AppIcon } from '../../components/CommonWidgets';
 import { SwipeDeck } from '../../components/SwipeDeck';
 import { RouteNames, UiUtils } from '../../components/UiUtils';
 import { ApiService } from '../../services/ApiService';
-import { AppStore, ChatRouteParam, NavParamId } from '../../state/AppStore';
+import { AppStore, ChatRouteParam, NavParamId, ReportRouteParam } from '../../state/AppStore';
 
 @ComponentV2
 export struct InvitationTabView {
@@ -56,6 +56,32 @@ export struct InvitationTabView {
         new ChatRouteParam(uid, item.author.nickname, item.author.avatar)
       );
     });
+  }
+
+  private async handleReportOrBlock(invitationId: number, authorUserId: number): Promise<void> {
+    try {
+      const res = await this.getUIContext().getPromptAction().showDialog({
+        title: '内容反馈与屏蔽',
+        message: '如发现虚假、低俗或违规邀约，请提交举报或屏蔽发布者',
+        buttons: [
+          { text: '取消', color: AppColors.SUBTLE },
+          { text: '举报该邀约', color: AppColors.PRIMARY },
+          { text: '拉黑发布者', color: AppColors.DANGER }
+        ]
+      });
+      if (res.index === 1) {
+        this.store.pathStack.pushPathByName(
+          RouteNames.REPORT,
+          new ReportRouteParam(authorUserId, 'invitation', invitationId)
+        );
+      } else if (res.index === 2) {
+        await ApiService.addBlacklist(authorUserId);
+        UiUtils.toast(this.getUIContext(), '已加入小黑屋屏蔽');
+        this.loadInvitations();
+      }
+    } catch (_err) {
+      // Dismissed.
+    }
   }
 
   build() {
@@ -140,6 +166,9 @@ export struct InvitationTabView {
             },
             onOpenUser: (uid: number) => {
               this.store.pathStack.pushPathByName(RouteNames.USER_DETAIL, new NavParamId(uid));
+            },
+            onReport: (invId: number, authorUid: number) => {
+              this.handleReportOrBlock(invId, authorUid);
             }
           })
         }

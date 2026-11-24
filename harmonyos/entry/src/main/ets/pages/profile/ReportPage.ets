@@ -114,7 +114,9 @@ export struct ReportPage {
               this.typeChip('wechat', '微信号加不上/虚假')
               this.typeChip('user', '个人资料/照片异常')
               this.typeChip('moment', '违规动态')
-              this.typeChip('im', '聊天骚扰/广告')
+              this.typeChip('invitation', '违规线下邀约')
+              this.typeChip('video', '违规短视频')
+              this.typeChip('message', '聊天骚扰/广告')
             }
 
             TextArea({ placeholder: '请描述具体问题，如微信号无法搜索添加可申请退还今日次数...', text: this.content })

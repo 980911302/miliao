@@ -2,9 +2,10 @@ import { describe, expect, it } from '@ohos/hypium';
 import { ApiRoutes } from '../main/ets/api/ApiRoutes';
 import { WSFrameType } from '../main/ets/api/WSProtocol';
 import { FormatUtil, PathParam } from '../main/ets/common/FormatUtil';
+import { StorageService } from '../main/ets/common/StorageService';
 import { HttpClient, QueryParam } from '../main/ets/core/network/HttpClient';
 import { MediaUploader } from '../main/ets/core/network/MediaUploader';
-import { AppStore } from '../main/ets/state/AppStore';
+import { AppStore, RootStage } from '../main/ets/state/AppStore';
 
 export default function miliaoClientTest() {
   describe('MiliaoClientTestSuite', () => {
@@ -47,6 +48,13 @@ export default function miliaoClientTest() {
       expect(store.hasVersionUpdate()).assertFalse();
       store.bootstrap.latestVersion = '1.2.0';
       expect(store.hasVersionUpdate()).assertTrue();
+    });
+
+    it('privacy_gate_blocks_network_before_consent', 0, async () => {
+      StorageService.setTermsAgreed(false);
+      const store = AppStore.shared();
+      await store.initApp();
+      expect(store.stage).assertEqual(RootStage.PRIVACY_GATE);
     });
   });
 }
