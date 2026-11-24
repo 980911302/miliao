@@ -53,60 +53,86 @@ export struct OnboardCharmPage {
 
   build() {
     Scroll() {
-      Column({ space: 18 }) {
-        Column({ space: 6 }) {
-          Text('第 2 / 2 步 · 魅力加持')
-            .fontSize(22)
+      Column({ space: 16 }) {
+        Column({ space: 8 }) {
+          Row({ space: 8 }) {
+            Row().height(5).layoutWeight(1).borderRadius(3).backgroundColor(AppColors.PRIMARY)
+            Row().height(5).layoutWeight(1).borderRadius(3).backgroundColor(AppColors.PRIMARY)
+          }
+          .width('100%')
+          .padding({ bottom: 4 })
+
+          Text('第 2 / 2 步 · 魅力画像加持')
+            .fontSize(23)
             .fontWeight(FontWeight.Bold)
             .fontColor(AppColors.INK)
-          Text(`选择你的自我画像标签（已选 ${this.selectedTags.length}/10 个）`)
+          Text(`挑选代表你生活态度的标签（已选 ${this.selectedTags.length}/10 个）`)
             .fontSize(13)
             .fontColor(AppColors.SUBTLE)
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .padding({ top: 32 })
+        .padding({ top: 28 })
 
-        Flex({ wrap: FlexWrap.Wrap }) {
-          ForEach(this.store.bootstrap.portraitTags, (tag: string) => {
-            Text(tag)
-              .fontSize(13)
-              .fontColor(this.selectedTags.indexOf(tag) >= 0 ? '#FFFFFF' : AppColors.INK)
-              .backgroundColor(this.selectedTags.indexOf(tag) >= 0 ? AppColors.PRIMARY : '#FFFFFF')
-              .padding({ left: 14, right: 14, top: 8, bottom: 8 })
-              .borderRadius(18)
-              .margin({ right: 8, bottom: 10 })
-              .onClick(() => {
-                this.toggleTag(tag);
-              })
-          }, (tag: string) => tag)
-        }
-        .width('100%')
+        Column({ space: 14 }) {
+          Flex({ wrap: FlexWrap.Wrap }) {
+            ForEach(this.store.bootstrap.portraitTags, (tag: string) => {
+              Text(tag)
+                .fontSize(13)
+                .fontWeight(this.selectedTags.indexOf(tag) >= 0 ? FontWeight.Bold : FontWeight.Medium)
+                .fontColor(this.selectedTags.indexOf(tag) >= 0 ? '#FFFFFF' : AppColors.INK)
+                .backgroundColor(this.selectedTags.indexOf(tag) >= 0 ? AppColors.PRIMARY : AppColors.BG)
+                .padding({ left: 14, right: 14, top: 8, bottom: 8 })
+                .borderRadius(18)
+                .margin({ right: 8, bottom: 10 })
+                .onClick(() => {
+                  this.toggleTag(tag);
+                })
+            }, (tag: string) => tag)
+          }
+          .width('100%')
 
-        Column({ space: 8 }) {
-          Text('个性签名')
-            .fontSize(13)
-            .fontColor(AppColors.SUBTLE)
+          Column({ space: 8 }) {
+            Row() {
+              Text('个性签名')
+                .fontSize(12)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(AppColors.SUBTLE)
+              Blank()
+              Text(`${this.signature.length}/120`)
+                .fontSize(11)
+                .fontColor(AppColors.MUTED)
+            }
             .width('100%')
-          TextArea({ placeholder: '写一句介绍自己的话，更容易收到回应...', text: this.signature })
-            .height(100)
-            .maxLength(120)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .padding(12)
-            .onChange((val: string) => {
-              this.signature = val;
-            })
+
+            TextArea({ placeholder: '写一句关于周末爱好、看展或旅行偏好的介绍，更容易收到心动回应...', text: this.signature })
+              .height(106)
+              .maxLength(120)
+              .backgroundColor(AppColors.BG)
+              .borderRadius(14)
+              .padding(12)
+              .onChange((val: string) => {
+                this.signature = val;
+              })
+          }
+          .width('100%')
         }
         .width('100%')
+        .padding(18)
+        .backgroundColor('#FFFFFF')
+        .borderRadius(22)
+        .shadow({ radius: 22, color: '#120F172A', offsetY: 8 })
 
-        Button(this.submitting ? '进入首页...' : '完成并进入觅聊')
+        Button(this.submitting ? '正在开启同城推荐...' : '完成并进入觅聊')
           .type(ButtonType.Capsule)
           .backgroundColor(AppColors.PRIMARY)
           .fontColor('#FFFFFF')
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
           .width('100%')
           .height(50)
-          .margin({ top: 12 })
+          .shadow({ radius: 16, color: '#33FF4D6D', offsetY: 6 })
+          .margin({ top: 8 })
           .enabled(!this.submitting)
           .onClick(() => {
             this.submitStep2();

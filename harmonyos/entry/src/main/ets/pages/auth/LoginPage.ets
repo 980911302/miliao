@@ -55,56 +55,110 @@ export struct LoginPage {
   }
 
   build() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column() {
-        Column({ space: 10 }) {
-          Row() {
-            Text('觅聊')
-              .fontSize(32)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(AppColors.INK)
-            Blank()
-            if (AppConfig.IS_DEBUG) {
-              Text('服务地址')
-                .fontSize(12)
-                .fontColor(AppColors.SUBTLE)
-                .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-                .backgroundColor('#FFFFFF')
-                .borderRadius(14)
-                .onClick(() => {
-                  this.serverUrlInput = StorageService.getBaseUrl();
-                  this.showConfigSheet = true;
-                })
-            }
-          }
-          .width('100%')
+    Stack({ alignContent: Alignment.Top }) {
+      Row()
+        .width('100%')
+        .height(260)
+        .linearGradient({
+          angle: 180,
+          colors: [['#FFE4EA', 0.0], [AppColors.BG, 1.0]]
+        })
 
-          Text('同城真实社交 · 线下生活旅游邀约（仅限年满 18 周岁成年人使用）')
-            .fontSize(14)
-            .fontColor(AppColors.SUBTLE)
-            .width('100%')
+      Column() {
+        Row() {
+          Row({ space: 6 }) {
+            Text('18+')
+              .fontSize(11)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.PRIMARY)
+            Text('实名成年人社交')
+              .fontSize(11)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(AppColors.SUBTLE)
+          }
+          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+          .backgroundColor('#CCFFFFFF')
+          .borderRadius(14)
+
+          Blank()
+          if (AppConfig.IS_DEBUG) {
+            Text('服务地址')
+              .fontSize(12)
+              .fontColor(AppColors.SUBTLE)
+              .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+              .backgroundColor('#FFFFFF')
+              .borderRadius(14)
+              .onClick(() => {
+                this.serverUrlInput = StorageService.getBaseUrl();
+                this.showConfigSheet = true;
+              })
+          }
         }
         .width('100%')
-        .padding({ top: 56, bottom: 32 })
+        .padding({ top: 38, bottom: 20 })
+
+        Column({ space: 10 }) {
+          Stack({ alignContent: Alignment.Center }) {
+            Text('觅')
+              .fontSize(28)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+          }
+          .width(60)
+          .height(60)
+          .borderRadius(18)
+          .linearGradient({
+            angle: 135,
+            colors: [[AppColors.PRIMARY, 0.0], [AppColors.PRIMARY_LIGHT, 1.0]]
+          })
+          .shadow({ radius: 18, color: '#38FF4D6D', offsetY: 6 })
+
+          Text('欢迎来到觅聊')
+            .fontSize(28)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(AppColors.INK)
+            .margin({ top: 4 })
+
+          Text('同城真实社交 · 线下生活伴游邀约')
+            .fontSize(13)
+            .fontColor(AppColors.SUBTLE)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ bottom: 24 })
 
         Column({ space: 14 }) {
-          TextInput({ placeholder: '请输入手机号', text: this.phone })
-            .type(InputType.PhoneNumber)
-            .maxLength(11)
-            .height(50)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .padding({ left: 16, right: 16 })
-            .onChange((val: string) => {
-              this.phone = val;
-            })
+          Row({ space: 10 }) {
+            Text('+86')
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.INK)
+              .padding({ right: 10 })
+              .border({ width: { right: 1 }, color: AppColors.BORDER })
 
-          TextInput({ placeholder: '请输入 5-20 位密码', text: this.password })
+            TextInput({ placeholder: '请输入 11 位手机号', text: this.phone })
+              .type(InputType.PhoneNumber)
+              .maxLength(11)
+              .height(48)
+              .layoutWeight(1)
+              .backgroundColor( Color.Transparent )
+              .padding({ left: 0, right: 4 })
+              .onChange((val: string) => {
+                this.phone = val;
+              })
+          }
+          .width('100%')
+          .height(52)
+          .padding({ left: 16, right: 12 })
+          .backgroundColor(AppColors.BG)
+          .borderRadius(14)
+
+          TextInput({ placeholder: '请输入 5-20 位登录密码', text: this.password })
             .type(InputType.Password)
             .maxLength(20)
-            .height(50)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
+            .height(52)
+            .backgroundColor(AppColors.BG)
+            .borderRadius(14)
             .padding({ left: 16, right: 16 })
             .onChange((val: string) => {
               this.password = val;
@@ -120,11 +174,12 @@ export struct LoginPage {
               })
 
             Row() {
-              Text('我已阅读并同意')
+              Text('已阅读并同意')
                 .fontSize(12)
                 .fontColor(AppColors.SUBTLE)
               Text('《用户许可协议》')
                 .fontSize(12)
+                .fontWeight(FontWeight.Medium)
                 .fontColor(AppColors.PRIMARY)
                 .onClick(() => {
                   this.openLegalDoc('user_agreement');
@@ -132,8 +187,9 @@ export struct LoginPage {
               Text('与')
                 .fontSize(12)
                 .fontColor(AppColors.SUBTLE)
-              Text('《隐私协议》')
+              Text('《隐私政策》')
                 .fontSize(12)
+                .fontWeight(FontWeight.Medium)
                 .fontColor(AppColors.PRIMARY)
                 .onClick(() => {
                   this.openLegalDoc('privacy_policy');
@@ -142,9 +198,9 @@ export struct LoginPage {
             .layoutWeight(1)
           }
           .width('100%')
-          .padding({ top: 4, bottom: 8 })
+          .padding({ top: 2, bottom: 4 })
 
-          Button(this.loading ? '登录中...' : '立即登录')
+          Button(this.loading ? '正在安全登录...' : '立即登录')
             .width('100%')
             .height(50)
             .type(ButtonType.Capsule)
@@ -152,47 +208,57 @@ export struct LoginPage {
             .fontColor('#FFFFFF')
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
+            .shadow({ radius: 16, color: '#33FF4D6D', offsetY: 6 })
             .enabled(!this.loading)
             .onClick(() => {
               this.submitLogin();
             })
 
           Row() {
-            Text('新用户注册')
+            Text('新用户手机号注册 ›')
               .fontSize(14)
               .fontColor(AppColors.PRIMARY)
-              .fontWeight(FontWeight.Medium)
+              .fontWeight(FontWeight.Bold)
               .onClick(() => {
                 this.store.pathStack.pushPathByName(RouteNames.REGISTER, null);
               })
             Blank()
             Text('忘记密码？')
-              .fontSize(14)
+              .fontSize(13)
               .fontColor(AppColors.SUBTLE)
               .onClick(() => {
                 this.store.pathStack.pushPathByName(RouteNames.RESET_PASSWORD, null);
               })
           }
           .width('100%')
-          .padding({ top: 10 })
+          .padding({ top: 6 })
         }
         .width('100%')
+        .padding(20)
+        .backgroundColor('#FFFFFF')
+        .borderRadius(22)
+        .shadow({ radius: 24, color: '#120F172A', offsetY: 8 })
 
         Blank()
 
-        Text(this.store.bootstrap.icp.length > 0 ? `ICP备案：${this.store.bootstrap.icp}` : '觅聊同城实名社交 · 未满18周岁严禁注册')
-          .fontSize(11)
-          .fontColor(AppColors.MUTED)
-          .padding({ bottom: 16 })
+        Column({ space: 4 }) {
+          Text('三重真人活体与相册核验 · 守护真实同城交友')
+            .fontSize(11)
+            .fontColor(AppColors.SUBTLE)
+          Text(this.store.bootstrap.icp.length > 0 ? `ICP备案：${this.store.bootstrap.icp}` : '未满 18 周岁未成年人严禁注册与使用')
+            .fontSize(11)
+            .fontColor(AppColors.MUTED)
+        }
+        .padding({ bottom: 18 })
       }
       .width('100%')
       .height('100%')
-      .padding({ left: 24, right: 24 })
-      .backgroundColor(AppColors.BG)
+      .padding({ left: 22, right: 22 })
       .bindSheet($$this.showConfigSheet, this.serverConfigSheet(), { height: 280 })
     }
     .width('100%')
     .height('100%')
+    .backgroundColor(AppColors.BG)
   }
 
   @Builder

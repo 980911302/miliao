@@ -78,67 +78,107 @@ export struct ResetPasswordPage {
           }
         })
 
-        Column({ space: 14 }) {
-          TextInput({ placeholder: '注册手机号', text: this.phone })
-            .type(InputType.PhoneNumber)
-            .maxLength(11)
-            .height(48)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .padding({ left: 14, right: 14 })
-            .onChange((v: string) => {
-              this.phone = v;
-            })
+        Column({ space: 16 }) {
+          Column({ space: 6 }) {
+            Text('验证手机号重置密码')
+              .fontSize(22)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.INK)
+            Text('通过注册手机号接收短信验证码，重新设置安全登录密码')
+              .fontSize(13)
+              .fontColor(AppColors.SUBTLE)
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding({ top: 8 })
 
-          Row({ space: 10 }) {
-            TextInput({ placeholder: '4 位验证码', text: this.code })
-              .type(InputType.Number)
-              .maxLength(4)
-              .height(48)
-              .backgroundColor('#FFFFFF')
-              .borderRadius(12)
-              .padding({ left: 14, right: 14 })
-              .layoutWeight(1)
+          Column({ space: 14 }) {
+            Row({ space: 10 }) {
+              Text('+86')
+                .fontSize(14)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(AppColors.INK)
+                .padding({ right: 10 })
+                .border({ width: { right: 1 }, color: AppColors.BORDER })
+
+              TextInput({ placeholder: '请输入已注册的 11 位手机号', text: this.phone })
+                .type(InputType.PhoneNumber)
+                .maxLength(11)
+                .height(48)
+                .layoutWeight(1)
+                .backgroundColor(Color.Transparent)
+                .padding({ left: 0, right: 4 })
+                .onChange((v: string) => {
+                  this.phone = v;
+                })
+            }
+            .width('100%')
+            .height(52)
+            .padding({ left: 16, right: 12 })
+            .backgroundColor(AppColors.BG)
+            .borderRadius(14)
+
+            Row({ space: 10 }) {
+              TextInput({ placeholder: '4 位验证码', text: this.code })
+                .type(InputType.Number)
+                .maxLength(4)
+                .height(52)
+                .backgroundColor(AppColors.BG)
+                .borderRadius(14)
+                .padding({ left: 16, right: 14 })
+                .layoutWeight(1)
+                .onChange((v: string) => {
+                  this.code = v;
+                })
+
+              Button(this.countdown > 0 ? `${this.countdown}s 后重发` : '获取验证码')
+                .height(48)
+                .type(ButtonType.Capsule)
+                .padding({ left: 16, right: 16 })
+                .backgroundColor(this.countdown > 0 ? '#E2E8F0' : AppColors.PRIMARY_SOFT)
+                .fontColor(this.countdown > 0 ? AppColors.MUTED : AppColors.PRIMARY)
+                .fontSize(13)
+                .fontWeight(FontWeight.Bold)
+                .enabled(this.countdown === 0)
+                .onClick(() => {
+                  this.sendSms();
+                })
+            }
+            .width('100%')
+
+            TextInput({ placeholder: '设置新密码（5-20 位）', text: this.password })
+              .type(InputType.Password)
+              .maxLength(20)
+              .height(52)
+              .backgroundColor(AppColors.BG)
+              .borderRadius(14)
+              .padding({ left: 16, right: 16 })
               .onChange((v: string) => {
-                this.code = v;
+                this.password = v;
               })
 
-            Button(this.countdown > 0 ? `${this.countdown}s` : '获取验证码')
-              .height(48)
-              .borderRadius(12)
-              .backgroundColor(this.countdown > 0 ? '#CBD5E1' : AppColors.PRIMARY)
+            Button(this.loading ? '正在重置...' : '确认重置密码')
+              .type(ButtonType.Capsule)
+              .backgroundColor(AppColors.PRIMARY)
               .fontColor('#FFFFFF')
-              .enabled(this.countdown === 0)
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .width('100%')
+              .height(50)
+              .shadow({ radius: 16, color: '#33FF4D6D', offsetY: 6 })
+              .enabled(!this.loading)
               .onClick(() => {
-                this.sendSms();
+                this.submitReset();
               })
           }
           .width('100%')
-
-          TextInput({ placeholder: '设置新密码（5-20位）', text: this.password })
-            .type(InputType.Password)
-            .maxLength(20)
-            .height(48)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .padding({ left: 14, right: 14 })
-            .onChange((v: string) => {
-              this.password = v;
-            })
-
-          Button(this.loading ? '提交中...' : '重置密码')
-            .type(ButtonType.Capsule)
-            .backgroundColor(AppColors.PRIMARY)
-            .fontColor('#FFFFFF')
-            .width('100%')
-            .height(48)
-            .enabled(!this.loading)
-            .onClick(() => {
-              this.submitReset();
-            })
+          .padding(20)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(22)
+          .shadow({ radius: 22, color: '#120F172A', offsetY: 8 })
         }
         .width('100%')
-        .padding(20)
+        .padding({ left: 20, right: 20, top: 8 })
       }
       .width('100%')
       .height('100%')

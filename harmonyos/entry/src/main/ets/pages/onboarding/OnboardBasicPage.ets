@@ -110,38 +110,53 @@ export struct OnboardBasicPage {
 
   build() {
     Scroll() {
-      Column({ space: 18 }) {
-        Column({ space: 6 }) {
-          Text('第 1 / 2 步 · 基础资料')
-            .fontSize(22)
+      Column({ space: 16 }) {
+        Column({ space: 8 }) {
+          Row({ space: 8 }) {
+            Row().height(5).layoutWeight(1).borderRadius(3).backgroundColor(AppColors.PRIMARY)
+            Row().height(5).layoutWeight(1).borderRadius(3).backgroundColor('#E2E8F0')
+          }
+          .width('100%')
+          .padding({ bottom: 4 })
+
+          Text('第 1 / 2 步 · 完善基础资料')
+            .fontSize(23)
             .fontWeight(FontWeight.Bold)
             .fontColor(AppColors.INK)
-          Text('请上传本人真实头像，性别提交后不可修改')
+          Text('上传本人清晰正面头像，性别保存后不可更改')
             .fontSize(13)
             .fontColor(AppColors.SUBTLE)
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .padding({ top: 32 })
+        .padding({ top: 28 })
 
         Column({ space: 8 }) {
-          Stack({ alignContent: Alignment.Center }) {
+          Stack({ alignContent: Alignment.BottomEnd }) {
             if (this.avatarPreviewUrl.length > 0) {
               Image(this.avatarPreviewUrl)
-                .width(96)
-                .height(96)
-                .borderRadius(48)
+                .width(100)
+                .height(100)
+                .borderRadius(50)
                 .objectFit(ImageFit.Cover)
+                .border({ width: 3, color: '#FFFFFF' })
+                .shadow({ radius: 14, color: '#22FF4D6D', offsetY: 4 })
             } else {
-              Column() {
-                Text(this.uploading ? '上传中' : '+ 头像')
-                  .fontSize(14)
+              Column({ space: 4 }) {
+                Text('+')
+                  .fontSize(26)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(AppColors.PRIMARY)
+                Text(this.uploading ? '上传中' : '上传头像')
+                  .fontSize(12)
+                  .fontWeight(FontWeight.Medium)
                   .fontColor(AppColors.PRIMARY)
               }
-              .width(96)
-              .height(96)
-              .borderRadius(48)
+              .width(100)
+              .height(100)
+              .borderRadius(50)
               .backgroundColor(AppColors.PRIMARY_SOFT)
+              .border({ width: 2, color: '#FFD6DF' })
               .justifyContent(FlexAlign.Center)
             }
           }
@@ -151,108 +166,138 @@ export struct OnboardBasicPage {
             }
           })
 
-          Text('点击上传头像')
-            .fontSize(12)
-            .fontColor(AppColors.SUBTLE)
+          Text('真实本人头像更容易通过真人认证与获得搭讪')
+            .fontSize(11)
+            .fontColor(AppColors.MUTED)
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
+        .padding({ top: 4, bottom: 4 })
 
-        Column({ space: 12 }) {
-          Text('昵称（最多 6 字）')
-            .fontSize(13)
-            .fontColor(AppColors.SUBTLE)
+        Column({ space: 14 }) {
+          Column({ space: 6 }) {
+            Text('你的昵称（1-6 字）')
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.SUBTLE)
+              .width('100%')
+            TextInput({ placeholder: '取一个好听的称呼吧', text: this.nickname })
+              .maxLength(6)
+              .height(48)
+              .backgroundColor(AppColors.BG)
+              .borderRadius(12)
+              .padding({ left: 14, right: 14 })
+              .onChange((val: string) => {
+                this.nickname = val;
+              })
+          }
+          .width('100%')
+
+          Column({ space: 6 }) {
+            Text('你的性别（提交后不可修改）')
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.SUBTLE)
+              .width('100%')
+            Row({ space: 12 }) {
+              Button('♂ 我是男生')
+                .type(ButtonType.Capsule)
+                .height(44)
+                .layoutWeight(1)
+                .fontWeight(FontWeight.Bold)
+                .backgroundColor(this.sex === 'male' ? AppColors.INK : AppColors.BG)
+                .fontColor(this.sex === 'male' ? '#FFFFFF' : AppColors.INK)
+                .onClick(() => {
+                  this.sex = 'male';
+                })
+
+              Button('♀ 我是女生')
+                .type(ButtonType.Capsule)
+                .height(44)
+                .layoutWeight(1)
+                .fontWeight(FontWeight.Bold)
+                .backgroundColor(this.sex === 'female' ? AppColors.PRIMARY : AppColors.BG)
+                .fontColor(this.sex === 'female' ? '#FFFFFF' : AppColors.INK)
+                .onClick(() => {
+                  this.sex = 'female';
+                })
+            }
             .width('100%')
-          TextInput({ placeholder: '请输入昵称', text: this.nickname })
-            .maxLength(6)
+          }
+          .width('100%')
+
+          Column({ space: 6 }) {
+            Text('出生日期（须年满 18 周岁）')
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.SUBTLE)
+              .width('100%')
+            Row() {
+              Text(this.birthday)
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(AppColors.INK)
+              Blank()
+              Text('选择日期 ›')
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(AppColors.PRIMARY)
+            }
+            .width('100%')
             .height(48)
-            .backgroundColor('#FFFFFF')
+            .backgroundColor(AppColors.BG)
             .borderRadius(12)
             .padding({ left: 14, right: 14 })
-            .onChange((val: string) => {
-              this.nickname = val;
+            .onClick(() => {
+              this.showBirthdaySheet = true;
             })
-
-          Text('性别（注册后不可修改）')
-            .fontSize(13)
-            .fontColor(AppColors.SUBTLE)
-            .width('100%')
-          Row({ space: 12 }) {
-            Button('我是帅锅（男）')
-              .type(ButtonType.Capsule)
-              .height(44)
-              .layoutWeight(1)
-              .backgroundColor(this.sex === 'male' ? AppColors.PRIMARY : '#FFFFFF')
-              .fontColor(this.sex === 'male' ? '#FFFFFF' : AppColors.INK)
-              .onClick(() => {
-                this.sex = 'male';
-              })
-
-            Button('我是女神（女）')
-              .type(ButtonType.Capsule)
-              .height(44)
-              .layoutWeight(1)
-              .backgroundColor(this.sex === 'female' ? AppColors.PRIMARY : '#FFFFFF')
-              .fontColor(this.sex === 'female' ? '#FFFFFF' : AppColors.INK)
-              .onClick(() => {
-                this.sex = 'female';
-              })
           }
           .width('100%')
 
-          Text('出生日期（须年满 18 周岁）')
-            .fontSize(13)
-            .fontColor(AppColors.SUBTLE)
+          Column({ space: 6 }) {
+            Text('常驻城市')
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(AppColors.SUBTLE)
+              .width('100%')
+            Row() {
+              Text(this.city)
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(AppColors.INK)
+              Blank()
+              Text('切换城市 ›')
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(AppColors.PRIMARY)
+            }
             .width('100%')
-          Row() {
-            Text(this.birthday)
-              .fontSize(15)
-              .fontColor(AppColors.INK)
-            Blank()
-            Text('选择日期 ›')
-              .fontSize(13)
-              .fontColor(AppColors.PRIMARY)
+            .height(48)
+            .backgroundColor(AppColors.BG)
+            .borderRadius(12)
+            .padding({ left: 14, right: 14 })
+            .onClick(() => {
+              this.showCitySheet = true;
+            })
           }
           .width('100%')
-          .height(48)
-          .backgroundColor('#FFFFFF')
-          .borderRadius(12)
-          .padding({ left: 14, right: 14 })
-          .onClick(() => {
-            this.showBirthdaySheet = true;
-          })
-
-          Text('常驻城市')
-            .fontSize(13)
-            .fontColor(AppColors.SUBTLE)
-            .width('100%')
-          Row() {
-            Text(this.city)
-              .fontSize(15)
-              .fontColor(AppColors.INK)
-            Blank()
-            Text('选择城市 ›')
-              .fontSize(13)
-              .fontColor(AppColors.PRIMARY)
-          }
-          .width('100%')
-          .height(48)
-          .backgroundColor('#FFFFFF')
-          .borderRadius(12)
-          .padding({ left: 14, right: 14 })
-          .onClick(() => {
-            this.showCitySheet = true;
-          })
         }
         .width('100%')
+        .padding(18)
+        .backgroundColor('#FFFFFF')
+        .borderRadius(22)
+        .shadow({ radius: 22, color: '#120F172A', offsetY: 8 })
 
-        Button(this.submitting ? '保存中...' : '下一步：魅力加持')
+        Button(this.submitting ? '保存资料中...' : '下一步：选择魅力标签')
           .type(ButtonType.Capsule)
           .backgroundColor(AppColors.PRIMARY)
           .fontColor('#FFFFFF')
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
           .width('100%')
           .height(50)
-          .margin({ top: 10, bottom: 24 })
+          .shadow({ radius: 16, color: '#33FF4D6D', offsetY: 6 })
+          .margin({ top: 6, bottom: 24 })
           .enabled(!this.submitting && !this.uploading)
           .onClick(() => {
             this.submitStep1();
