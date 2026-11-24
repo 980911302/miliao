@@ -1,0 +1,14 @@
+{
+  "files": [
+    "entry/src/main/ets/**/*.ets"
+  ],
+  "ignore": [
+    "entry/src/main/ets/api/**",
+    "**/oh_modules/**",
+    "**/build/**"
+  ],
+  "ruleSet": [
+    "plugin:@performance/recommended",
+    "plugin:@typescript-eslint/recommended"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "觅聊同城社交与线下生活邀约"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "觅聊主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "觅聊"
+    },
+    {
+      "name": "perm_location_reason",
+      "value": "用于展示同城距离、解析所在城市与记录旅行足迹"
+    },
+    {
+      "name": "perm_camera_reason",
+      "value": "用于真人活体认证与拍摄上传个人头像及生活照"
+    }
+  ]
+}
