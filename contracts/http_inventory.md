@@ -27,10 +27,6 @@
 | GET | `/admin/v1/roles` | RBAC角色列表 | AdminJWT |
 | POST | `/admin/v1/roles` | 创建权限角色 | AdminJWT |
 | PUT | `/admin/v1/roles/{id}` | 更新RBAC权限即时生效 | AdminJWT |
-| GET | `/admin/v1/tourism/news` | 旅游资讯管理 | AdminJWT |
-| POST | `/admin/v1/tourism/news` | 发布旅游资讯 | AdminJWT |
-| DELETE | `/admin/v1/tourism/news/{id}` | 删除资讯 | AdminJWT |
-| PUT | `/admin/v1/tourism/news/{id}` | 编辑上下架资讯 | AdminJWT |
 | GET | `/admin/v1/users` | 用户风控列表 | AdminJWT |
 | GET | `/admin/v1/users/{userId}` | 用户详情包含相册 | AdminJWT |
 | POST | `/admin/v1/users/{userId}/disable` | 停用联动封设备与强制下线 | AdminJWT |
@@ -92,8 +88,6 @@
 | GET | `/app/v1/public/health` | 服务健康检查 | 公开/回调 |
 | GET | `/app/v1/public/location/cities` | 全国城市字母索引 | 公开/回调 |
 | POST | `/app/v1/reports` | 举报投诉 | AppJWT |
-| GET | `/app/v1/tourism/news` | 旅游资讯列表 | AppJWT |
-| GET | `/app/v1/tourism/news/{id}` | 旅游资讯富文本详情 | AppJWT |
 | GET | `/app/v1/user/fans` | 我的粉丝 | AppJWT |
 | GET | `/app/v1/user/following` | 我的关注 | AppJWT |
 | GET | `/app/v1/user/interactions` | 会员互动足迹 | AppJWT |

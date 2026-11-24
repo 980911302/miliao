@@ -45,8 +45,6 @@ import {
   MomentLikeRes,
   MomentLikesRes,
   MomentListRes,
-  MomentNewsDetailRes,
-  MomentNewsRes,
   PayCreateOrderReq,
   PayCreateOrderRes,
   PayOrderDetailRes,
@@ -330,7 +328,7 @@ export class ApiService {
     return HttpClient.request<UserUpdatePrivacyRes>('PUT', ApiRoutes.PUT_APP_V1_USER_PRIVACY, req);
   }
 
-  // Moments & News
+  // Moments
   static listMoments(scope: string, page: number = 1, userId: number = 0): Promise<MomentListRes> {
     return HttpClient.request<MomentListRes>('GET', ApiRoutes.GET_APP_V1_MOMENTS, undefined, [
       new QueryParam('scope', scope),
@@ -376,18 +374,6 @@ export class ApiService {
       new QueryParam('page', page.toString()),
       new QueryParam('pageSize', '20')
     ]);
-  }
-
-  static getTourismNews(page: number = 1): Promise<MomentNewsRes> {
-    return HttpClient.request<MomentNewsRes>('GET', ApiRoutes.GET_APP_V1_TOURISM_NEWS, undefined, [
-      new QueryParam('page', page.toString()),
-      new QueryParam('pageSize', '20')
-    ]);
-  }
-
-  static getTourismNewsDetail(id: number): Promise<MomentNewsDetailRes> {
-    const path = FormatUtil.replacePath(ApiRoutes.GET_APP_V1_TOURISM_NEWS_ID, [new PathParam('id', id.toString())]);
-    return HttpClient.request<MomentNewsDetailRes>('GET', path);
   }
 
   // Invitations

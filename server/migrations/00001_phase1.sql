@@ -344,18 +344,6 @@ CREATE TABLE sys_configs (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE sys_configs IS '觅聊一期 sys_configs';
-CREATE TABLE tourism_news (
-  id bigserial PRIMARY KEY,
-  title text NOT NULL,
-  cover_key text NOT NULL DEFAULT '',
-  content text NOT NULL,
-  published boolean NOT NULL DEFAULT false,
-  author_id bigint REFERENCES admin_users(id),
-  deleted_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-COMMENT ON TABLE tourism_news IS '觅聊一期 tourism_news';
 CREATE TABLE system_notifications (
   id bigserial PRIMARY KEY,
   user_id bigint NOT NULL REFERENCES users(id),
@@ -412,7 +400,6 @@ INSERT INTO sys_configs(key,value,description,is_public) VALUES ('app.customerSe
 -- +goose Down
 DROP TABLE admin_audit_logs;
 DROP TABLE system_notifications;
-DROP TABLE tourism_news;
 DROP TABLE sys_configs;
 DROP TABLE profile_visits;
 DROP TABLE follows;

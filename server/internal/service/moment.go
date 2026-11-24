@@ -20,8 +20,6 @@ type (
 		Like(ctx context.Context, req *v1.LikeReq) (*v1.LikeRes, error)
 		Unlike(ctx context.Context, req *v1.UnlikeReq) (*v1.UnlikeRes, error)
 		Likes(ctx context.Context, req *v1.LikesReq) (*v1.LikesRes, error)
-		News(ctx context.Context, req *v1.NewsReq) (*v1.NewsRes, error)
-		NewsDetail(ctx context.Context, req *v1.NewsDetailReq) (*v1.NewsDetailRes, error)
 	}
 )
 

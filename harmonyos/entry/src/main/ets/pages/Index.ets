@@ -15,7 +15,6 @@ import { StorageService } from '../common/StorageService';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
-import { TourismNewsDetailPage } from './detail/TourismNewsDetailPage';
 import { UserDetailPage } from './detail/UserDetailPage';
 import { VideoPlayerPage } from './detail/VideoPlayerPage';
 import { ChatRoomPage } from './im/ChatRoomPage';
@@ -204,8 +203,6 @@ struct Index {
       ResetPasswordPage()
     } else if (name === RouteNames.USER_DETAIL) {
       UserDetailPage({ targetUserId: (param as NavParamId).id })
-    } else if (name === RouteNames.TOURISM_NEWS_DETAIL) {
-      TourismNewsDetailPage({ newsId: (param as NavParamId).id })
     } else if (name === RouteNames.VIDEO_PLAYER) {
       VideoPlayerPage({
         videoUrl: (param as VideoPlayParam).directUrl,

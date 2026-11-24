@@ -45,7 +45,7 @@ func TestMigrationRoundTripAndConstraints(t *testing.T) {
 	require.NoError(t, e)
 	var tables int
 	require.NoError(t, tx.QueryRowContext(ctx, "SELECT count(*) FROM information_schema.tables WHERE table_schema=$1", schema).Scan(&tables))
-	require.Equal(t, 30, tables)
+	require.Equal(t, 29, tables)
 	run := func(query string) { _, e = tx.ExecContext(ctx, query); require.NoError(t, e) }
 	run(`INSERT INTO users(id,phone,password_hash) VALUES(1,'13900000001','fixture'),(2,'13900000002','fixture')`)
 	run(`INSERT INTO vip_products(id,tier,name,price_fen,months,is_permanent,pay_quantity,huawei_product_id) VALUES(1,'vip','永久套餐',100,0,true,999,'test.forever')`)

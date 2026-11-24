@@ -303,40 +303,6 @@ type UnbanDeviceReq struct {
 }
 type UnbanDeviceRes struct {
 }
-type NewsReq struct {
-	g.Meta `path:"/admin/v1/tourism/news" method:"get" tags:"Admin" summary:"旅游资讯管理" security:"AdminJWT"`
-	shared.Page
-}
-type NewsRes struct {
-	Items []shared.News `json:"items" dc:"分页数据"`
-	Total int           `json:"total" dc:"总数"`
-}
-type CreateNewsReq struct {
-	g.Meta    `path:"/admin/v1/tourism/news" method:"post" tags:"Admin" summary:"发布旅游资讯" security:"AdminJWT"`
-	Title     string `json:"title" v:"required|max-length:200" dc:"标题"`
-	CoverKey  string `json:"coverKey" v:"max-length:512" dc:"封面对象键"`
-	Content   string `json:"content" v:"required|max-length:100000" dc:"富文本内容"`
-	Published bool   `json:"published" dc:"上下架"`
-}
-type CreateNewsRes struct {
-	ID int64 `json:"id" dc:"资讯ID"`
-}
-type UpdateNewsReq struct {
-	g.Meta    `path:"/admin/v1/tourism/news/{id}" method:"put" tags:"Admin" summary:"编辑上下架资讯" security:"AdminJWT"`
-	ID        int64  `json:"id" v:"required|min:1" dc:"资源ID"`
-	Title     string `json:"title" v:"required|max-length:200" dc:"标题"`
-	CoverKey  string `json:"coverKey" v:"max-length:512" dc:"封面对象键"`
-	Content   string `json:"content" v:"required|max-length:100000" dc:"富文本内容"`
-	Published bool   `json:"published" dc:"上下架"`
-}
-type UpdateNewsRes struct {
-}
-type DeleteNewsReq struct {
-	g.Meta `path:"/admin/v1/tourism/news/{id}" method:"delete" tags:"Admin" summary:"删除资讯" security:"AdminJWT"`
-	ID     int64 `json:"id" v:"required|min:1" dc:"资源ID"`
-}
-type DeleteNewsRes struct {
-}
 type ConfigsReq struct {
 	g.Meta `path:"/admin/v1/configs" method:"get" tags:"Admin" summary:"全部热更新开关与字典" security:"AdminJWT"`
 }

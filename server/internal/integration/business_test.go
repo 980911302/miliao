@@ -192,7 +192,6 @@ func TestEndToEndBusinessFlows(t *testing.T) {
 		orderNos      []string
 		bannedDevices []string
 		objectKeys    []string
-		newsIDs       []int64
 		redisKeys     []string
 	)
 
@@ -235,9 +234,6 @@ func TestEndToEndBusinessFlows(t *testing.T) {
 			_, _ = dao.VipTierConfigs.Ctx(ctx).Where("tier", tm["tier"]).Data(g.Map{
 				"wechat_quota": tm["wechat_quota"], "chat_quota": tm["chat_quota"], "video_quota": tm["video_quota"],
 			}).Update()
-		}
-		for _, nid := range newsIDs {
-			_, _ = dao.TourismNews.Ctx(ctx).Where("id", nid).Delete()
 		}
 		for _, ono := range orderNos {
 			_, _ = dao.Orders.Ctx(ctx).Where("order_no", ono).Delete()
@@ -591,7 +587,7 @@ func TestEndToEndBusinessFlows(t *testing.T) {
 	require.Contains(t, string(detM.Data), `"distanceKm":null`)
 	require.Contains(t, string(c.call("GET", "/app/v1/user/visitors?page=1&pageSize=10", maleToken, nil).Data), `"total":1`)
 
-	// Moment create (sensitive word filtered), like, delete ownership, news
+	// Moment create (sensitive word filtered), like, delete ownership
 	mCreated := c.call("POST", "/app/v1/moments", maleToken, g.Map{"kind": "text", "content": "含违禁词动态", "mediaKeys": []string{}})
 	require.Equal(t, 0, mCreated.Code, mCreated.Message)
 	var momID struct{ ID int64 `json:"id"` }
@@ -599,12 +595,6 @@ func TestEndToEndBusinessFlows(t *testing.T) {
 	require.Contains(t, string(c.call("GET", fmt.Sprintf("/app/v1/moments/%d", momID.ID), femaleToken, nil).Data), `"含***动态"`)
 	require.Equal(t, 0, c.call("POST", fmt.Sprintf("/app/v1/moments/%d/like", momID.ID), femaleToken, nil).Code)
 	require.Contains(t, string(c.call("GET", "/app/v1/user/like-notifications?page=1&pageSize=10", maleToken, nil).Data), `"total":1`)
-
-	newsCreate := c.call("POST", "/admin/v1/tourism/news", adminToken, g.Map{"title": "杭州西湖攻略", "content": "<p>欢迎</p>", "published": true})
-	var nCreated struct{ ID int64 `json:"id"` }
-	require.NoError(t, json.Unmarshal(newsCreate.Data, &nCreated))
-	newsIDs = append(newsIDs, nCreated.ID)
-	require.Contains(t, string(c.call("GET", "/app/v1/tourism/news?page=1&pageSize=10", maleToken, nil).Data), "杭州西湖攻略")
 
 	invCreate := c.call("POST", "/app/v1/invitations", maleToken, g.Map{
 		"scene": "travel", "originCity": "上海市", "destinationCity": "杭州市", "startsOn": "2026-12-01", "endsOn": "2026-12-03", "plan": "周末游", "poiName": "西湖", "latitude": 30.25, "longitude": 120.14,

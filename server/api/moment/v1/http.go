@@ -67,21 +67,6 @@ type LikesRes struct {
 	Items []LikeNotification `json:"items" dc:"分页数据"`
 	Total int                `json:"total" dc:"总数"`
 }
-type NewsReq struct {
-	g.Meta `path:"/app/v1/tourism/news" method:"get" tags:"Moment" summary:"旅游资讯列表" security:"AppJWT"`
-	shared.Page
-}
-type NewsRes struct {
-	Items []shared.News `json:"items" dc:"分页数据"`
-	Total int           `json:"total" dc:"总数"`
-}
-type NewsDetailReq struct {
-	g.Meta `path:"/app/v1/tourism/news/{id}" method:"get" tags:"Moment" summary:"旅游资讯富文本详情" security:"AppJWT"`
-	ID     int64 `json:"id" v:"required|min:1" dc:"资源ID"`
-}
-type NewsDetailRes struct {
-	News shared.News `json:"news" dc:"旅游资讯"`
-}
 type LikeNotification struct {
 	ID        int64           `json:"id" dc:"点赞通知ID"`
 	User      shared.UserCard `json:"user" dc:"点赞用户"`

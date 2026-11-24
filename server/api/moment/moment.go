@@ -19,6 +19,4 @@ type IMomentV1 interface {
 	Like(ctx context.Context, req *v1.LikeReq) (res *v1.LikeRes, err error)
 	Unlike(ctx context.Context, req *v1.UnlikeReq) (res *v1.UnlikeRes, err error)
 	Likes(ctx context.Context, req *v1.LikesReq) (res *v1.LikesRes, err error)
-	News(ctx context.Context, req *v1.NewsReq) (res *v1.NewsRes, err error)
-	NewsDetail(ctx context.Context, req *v1.NewsDetailReq) (res *v1.NewsDetailRes, err error)
 }

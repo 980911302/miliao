@@ -148,14 +148,6 @@ type Message struct {
 	MsgType    string `json:"msgType" dc:"文本类型"`
 	SentAt     int64  `json:"sentAt" dc:"发送时间"`
 }
-type News struct {
-	ID        int64  `json:"id" dc:"资讯ID"`
-	Title     string `json:"title" dc:"标题"`
-	CoverURL  string `json:"coverUrl" dc:"封面"`
-	Content   string `json:"content" dc:"富文本内容"`
-	Published bool   `json:"published" dc:"是否发布"`
-	CreatedAt int64  `json:"createdAt" dc:"发布时间"`
-}
 type Report struct {
 	ID           int64    `json:"id" dc:"举报ID"`
 	UserID       int64    `json:"userId" dc:"举报人"`

@@ -9,7 +9,6 @@ export class RouteNames {
   static readonly REGISTER: string = 'RegisterPage';
   static readonly RESET_PASSWORD: string = 'ResetPasswordPage';
   static readonly USER_DETAIL: string = 'UserDetailPage';
-  static readonly TOURISM_NEWS_DETAIL: string = 'TourismNewsDetailPage';
   static readonly VIDEO_PLAYER: string = 'VideoPlayerPage';
   static readonly PUBLISH_MOMENT: string = 'PublishMomentPage';
   static readonly PUBLISH_INVITATION: string = 'PublishInvitationPage';
